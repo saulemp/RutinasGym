@@ -17,12 +17,11 @@ npm run build
 
 ## Hostinger
 
-En Hostinger, crea un sitio Node.js, conecta este repositorio y configura:
+El repositorio incluye el build estático en la raíz, preparado para Git Deployment de Hostinger hacia `public_html`. Conecta la rama `main` y despliega la raíz del repositorio.
 
-- Build command: `npm install && npm run build`
-- Output directory: `dist`
+Si haces cambios al código fuente, ejecuta `npm install && npm run build` antes de subirlos. El script actualiza tanto `dist/` como los archivos compilados de la raíz que Hostinger publica.
 
-Para hosting compartido, compila localmente con `npm run build` y sube **el contenido de `dist/`** a `public_html`.
+En hosting compartido también puedes subir directamente el contenido de `dist/` a `public_html`.
 
 ## Alcance de v0.1
 
