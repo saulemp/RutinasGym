@@ -429,7 +429,7 @@
     "image": "https://i.postimg.cc/XJvTDNZC/Elevaci-n-de-tal-n-con-barra.gif",
     "setsReps": "3 x 10-12",
     "description": "Coloca una barra en los hombros, detrás de la cabeza. Párate sobre un bloque o una placa de elevación con los talones colgando. Levanta los talones mientras mantienes las piernas rectas. Baja lentamente los talones a la posición inicial. Haz de 3 a 4 series de 10 a 12 repeticiones.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
     "code": "121",
@@ -437,7 +437,7 @@
     "image": "https://i.postimg.cc/ryf6BP5k/Elevacion-de-Pantorrilla-Smith.gif",
     "setsReps": "3 x 10-12",
     "description": "Desbloquea la barra, baja los talones lentamente hasta sentir un estiramiento en los gemelos, y luego empuja hacia arriba, levantando los talones lo más alto posible. Mantén la posición unos segundos antes de bajar nuevamente.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
     "code": "122",
@@ -445,7 +445,7 @@
     "image": "https://i.postimg.cc/j51hxML5/Elevaci-n-de-tal-n-sentado.gif",
     "setsReps": "3 x 10-12",
     "description": "Siéntate en una silla con los pies apoyados en el suelo. Coloca una barra con pesas sobre los muslos y eleva los talones. Baja lentamente los talones a la posición inicial. Haz de 3 a 4 series de 10 a 12 repeticiones.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
     "code": "123",
@@ -453,7 +453,7 @@
     "image": "https://i.postimg.cc/CKXSpfjg/Elevaci-n-de-tal-n-sentado-con-mancuernas.gif",
     "setsReps": "3 x 10-12",
     "description": "Siéntate en una silla con los pies apoyados en una banca. Coloca las mancuernas sobre los muslos y eleva los talones. Baja lentamente los talones a la posición inicial.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
     "code": "124",
@@ -461,7 +461,7 @@
     "image": "https://i.postimg.cc/3Rk9xG7r/Jump-Box.gif",
     "setsReps": "3 x 10-12",
     "description": "Este ejercicio implica saltar sobre una caja o plataforma, y luego bajar suavemente para evitar lesiones.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
     "code": "125",
@@ -469,87 +469,87 @@
     "image": "https://i.postimg.cc/yY0KTLdr/Escalera.gif",
     "setsReps": "2-3 veces",
     "description": "Subir escaleras es un ejercicio excelente para fortalecer las pantorrillas y también para mejorar la resistencia cardiovascular.",
-    "muscle": "PIpantorrillas"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "140",
+    "code": "126",
     "name": "Elevación de Talones Inversa en Máquina Smith",
     "image": "Máquina Smith",
     "setsReps": "4 x 12-15",
     "description": "Coloca los pies en una plataforma elevada, baja los talones hacia el suelo y luego empuja con la parte frontal del pie para activar los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "141",
+    "code": "127",
     "name": "Flexión Dorsal en Máquina de Gemelos",
     "image": "Máquina de Gemelos Sentado",
     "setsReps": "4 x 12-15",
     "description": "Coloca la parte frontal de los pies en la plataforma y flexiona los tobillos hacia arriba para trabajar los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "142",
+    "code": "128",
     "name": "Caminata en Punta de Pie con Polea Baja",
     "image": "Polea baja con manijas en los pies",
     "setsReps": "4 x 20 pasos",
     "description": "Ajusta las manijas para los pies en la polea baja y camina sobre las puntas de los pies, enfocándote en la contracción del tibial anterior.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "143",
+    "code": "129",
     "name": "Elevación de Talones en Máquina de Prensa Inversa",
     "image": "Máquina de Prensa de Piernas Inversa",
     "setsReps": "4 x 12-15",
     "description": "Coloca los talones en la plataforma de la máquina y realiza una extensión hacia arriba, trabajando los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "144",
+    "code": "130",
     "name": "Sentadilla Hack con Elevación de Talones",
     "image": "Máquina Hack Squat",
     "setsReps": "4 x 10-12",
     "description": "Coloca los pies en la plataforma y añade una elevación de talones al final del movimiento para activar los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "145",
+    "code": "131",
     "name": "Flexión Dorsal en Máquina Smith",
     "image": "Máquina Smith",
     "setsReps": "4 x 12-15",
     "description": "Coloca la barra en la máquina Smith sobre el empeine de los pies, levanta los dedos de los pies hacia ti, enfocándote en los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "146",
+    "code": "132",
     "name": "Elevaciones de Talones en Máquina de Prensa de Piernas",
     "image": "Máquina de Prensa de Piernas",
     "setsReps": "4 x 10-12",
     "description": "Realiza una prensa de pierna normal, pero empuja con la parte frontal del pie para activar los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "147",
+    "code": "133",
     "name": "Flexión Dorsal con Cable en Polea Baja",
     "image": "Polea baja con manija de pie",
     "setsReps": "4 x 12-15",
     "description": "Ajusta una manija de pie en la polea baja y flexiona el pie hacia arriba, activando los tibiales. Cambia de pierna y repite.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "148",
+    "code": "134",
     "name": "Caminata en Talones con Peso",
     "image": "Máquina Smith con barra o mancuernas",
     "setsReps": "4 x 20 pasos",
     "description": "Sujeta la barra de la máquina Smith o unas mancuernas y camina sobre los talones para fortalecer los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
-    "code": "149",
+    "code": "135",
     "name": "Flexión de Pie Inversa en Máquina de Pierna Sentada",
     "image": "Máquina de Curl de Piernas Sentada",
     "setsReps": "4 x 12-15",
     "description": "Ajusta el soporte sobre los pies, realiza una flexión hacia arriba, enfocándote en la contracción de los tibiales.",
-    "muscle": "0"
+    "muscle": "PIGemelos"
   },
   {
     "code": "160",
@@ -797,7 +797,7 @@
     "image": "https://www.lyfta.app/exercise/shrug-9c",
     "setsReps": "",
     "description": "",
-    "muscle": "0"
+    "muscle": "Otros"
   },
   {
     "code": "219",
