@@ -47,6 +47,21 @@ CREATE TABLE IF NOT EXISTS routine_exercises (
   UNIQUE (routine_id, position)
 );
 
+CREATE TABLE IF NOT EXISTS routine_templates (
+  template_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  routine_name TEXT NOT NULL,
+  training_day INTEGER NOT NULL UNIQUE CHECK(training_day BETWEEN 1 AND 6),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1))
+);
+
+CREATE TABLE IF NOT EXISTS routine_template_muscles (
+  template_id INTEGER NOT NULL REFERENCES routine_templates(template_id) ON DELETE CASCADE,
+  muscle TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  PRIMARY KEY(template_id,muscle),
+  UNIQUE(template_id,position)
+);
+
 CREATE INDEX IF NOT EXISTS member_routines_user_ix ON member_routines(user_id, is_active);
 CREATE INDEX IF NOT EXISTS routine_exercises_position_ix ON routine_exercises(routine_id, position);
 CREATE INDEX IF NOT EXISTS app_users_document_ix ON app_users(document_norm);

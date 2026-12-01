@@ -51,10 +51,39 @@ export function initDatabase() {
       PRIMARY KEY(routine_id, exercise_id),
       UNIQUE(routine_id, position)
     );
+    CREATE TABLE IF NOT EXISTS routine_templates (
+      template_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      routine_name TEXT NOT NULL,
+      training_day INTEGER NOT NULL UNIQUE CHECK(training_day BETWEEN 1 AND 6),
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1))
+    );
+    CREATE TABLE IF NOT EXISTS routine_template_muscles (
+      template_id INTEGER NOT NULL REFERENCES routine_templates(template_id) ON DELETE CASCADE,
+      muscle TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      PRIMARY KEY(template_id,muscle),
+      UNIQUE(template_id,position)
+    );
     CREATE INDEX IF NOT EXISTS member_routines_user_ix ON member_routines(user_id, is_active);
     CREATE INDEX IF NOT EXISTS routine_exercises_position_ix ON routine_exercises(routine_id, position);
     CREATE INDEX IF NOT EXISTS app_users_document_ix ON app_users(document_norm);
   `);
+  const standards = [
+    [1, 'Lunes · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
+    [2, 'Martes · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']],
+    [3, 'Miércoles · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
+    [4, 'Jueves · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']],
+    [5, 'Viernes · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
+    [6, 'Sábado · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']]
+  ];
+  const addTemplate = db.prepare('INSERT OR IGNORE INTO routine_templates(routine_name,training_day) VALUES(?,?)');
+  const getTemplate = db.prepare('SELECT template_id FROM routine_templates WHERE training_day=?');
+  const addMuscle = db.prepare('INSERT OR IGNORE INTO routine_template_muscles(template_id,muscle,position) VALUES(?,?,?)');
+  for (const [day,name,muscles] of standards) {
+    addTemplate.run(name,day);
+    const templateId = getTemplate.get(day).template_id;
+    muscles.forEach((muscle,index)=>addMuscle.run(templateId,muscle,index+1));
+  }
 }
 
 export function withConnection(fn) { return Promise.resolve(fn(db)); }

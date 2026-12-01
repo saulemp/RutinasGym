@@ -13,6 +13,8 @@ The browser never connects directly to the database. This API owns authenticatio
 
 The API initializes the schema idempotently. Passwords are stored only as bcrypt hashes. The SQLite database, service environment and backups must remain outside the static website directory.
 
+New member accounts receive six standard routines automatically: Monday/Wednesday/Friday for arms, back and chest; Tuesday/Thursday/Saturday for legs. Each day receives one exercise from each available muscle category, using the member's level for its sets and repetitions. Sunday is left as rest. The workbook currently has no chest category or chest exercises, so the standard routine includes the chest slot in its name but no chest movement until the instructor adds one under the new “Pecho” category. The instructor can then edit each member's routines as usual.
+
 ## Endpoints
 
 - `POST /api/auth/login` — username or identity document + password; rate-limited; session is an HttpOnly cookie plus a short-lived token for the separate Hostinger origin.
