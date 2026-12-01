@@ -1,16 +1,20 @@
-export const exercises = [
-  { code:'EJ-001', name:'Extensiones de tríceps con mancuernas', muscle:'Tríceps', image:'https://i.postimg.cc/Z55XZtyv/Extensi-n-de-tr-ceps-con-mancuernas-sentado.gif', description:'De pie o sentado, sostén una mancuerna con ambas manos detrás de la cabeza. Extiende los brazos sin mover los codos y vuelve lentamente.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-002', name:'Extensiones de tríceps en polea', muscle:'Tríceps', image:'https://i.postimg.cc/nLKXbPj5/Extensiones-de-tr-ceps-en-polea.gif', description:'Con cuerda o barra en polea alta, extiende los brazos hacia abajo manteniendo los codos junto al cuerpo. Regresa con control.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-003', name:'Press francés con mancuernas', muscle:'Tríceps', image:'https://i.postimg.cc/cJZpjgBZ/Press-franc-s-con-mancuernas.gif', description:'Acostado en un banco, lleva las mancuernas hacia la frente flexionando los codos. Extiende los brazos sin abrirlos hacia los lados.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-004', name:'Press de banca con agarre cerrado', muscle:'Pecho · tríceps', image:'https://i.postimg.cc/P56763Jb/Press-de-banca-con-agarre-cerrado.gif', description:'Acostado, sujeta la barra con las manos a la anchura de los hombros. Baja hasta el pecho y empuja hacia arriba manteniendo muñecas alineadas.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 8–12', Experto:'5 × 8–12'} },
-  { code:'EJ-005', name:'Fondos en paralelas', muscle:'Tríceps · pecho', image:'https://i.postimg.cc/66rvxTRq/Fondos-en-paralelas.gif', description:'Sujétate en las barras, baja el cuerpo flexionando los brazos y vuelve a subir con un movimiento controlado.', levels:{Basico:'3 × 6–8', Avanzado:'4 × 8–12', Experto:'5 × 10–15'} },
-  { code:'EJ-006', name:'Extensión de tríceps en banco inclinado', muscle:'Tríceps', image:'https://i.postimg.cc/L52h8BfX/Extensi-n-de-tr-ceps-en-banco-inclinado.gif', description:'En un banco inclinado, baja la mancuerna detrás de la cabeza flexionando los codos. Extiende los brazos manteniendo los codos estables.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-007', name:'Extensión con banda de resistencia', muscle:'Tríceps', image:'https://i.postimg.cc/bwsrrvGQ/Extensi-n-de-tr-ceps-con-banda-de-resistencia.gif', description:'Sujeta una banda por detrás de la cabeza y extiende un brazo por encima manteniendo el codo en su sitio.', levels:{Basico:'3 × 10–12', Avanzado:'4 × 12–15', Experto:'5 × 15–20'} },
-  { code:'EJ-008', name:'Press de banca cerrado con mancuernas', muscle:'Pecho · tríceps', image:'https://i.postimg.cc/sgQfy08m/Press-de-banca-cerrado-con-mancuernas.gif', description:'Acostado en un banco, junta las mancuernas sobre el pecho. Baja con control y vuelve a extender los brazos.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-009', name:'Extensión sobre la cabeza', muscle:'Tríceps', image:'https://i.postimg.cc/nh9Yq0yw/Extensi-n-de-tr-ceps-con-mancuernas-de-pie.gif', description:'De pie, baja la mancuerna por detrás de la cabeza y extiende los brazos sin arquear la espalda.', levels:{Basico:'3 × 8–10', Avanzado:'4 × 10–12', Experto:'5 × 12–15'} },
-  { code:'EJ-010', name:'Patada de tríceps con mancuerna', muscle:'Tríceps', image:'https://i.postimg.cc/cJyJ5VWp/Patada-de-tr-ceps-con-mancuerna.gif', description:'Inclina el torso con la espalda recta, lleva el codo junto al cuerpo y extiende el antebrazo hacia atrás.', levels:{Basico:'3 × 10–12', Avanzado:'4 × 12–15', Experto:'5 × 15–20'} }
-];
+import catalog from '../api/data/seed-exercises.json';
+
+// The local preview uses the same complete catalog and codes as the Oracle import.
+export const exercises = catalog.map(({ code, name, image, description, muscle, setsReps }) => ({
+  code,
+  name,
+  image,
+  description,
+  muscle: muscle || 'Otros',
+  levels: {
+    Basico: setsReps || '3 x 10',
+    Avanzado: setsReps || '3 x 10',
+    Experto: setsReps || '3 x 10'
+  }
+}));
+
 export const initialMembers = [
-  { id:'u1', name:'María Fernanda', document:'4.281.***', level:'Basico', plan:'Fuerza · Tren superior', days:['Lunes','Miércoles','Viernes'], exercises:['EJ-001','EJ-003','EJ-005','EJ-010'] },
-  { id:'u2', name:'Andrés Pereira', document:'3.904.***', level:'Avanzado', plan:'Acondicionamiento', days:['Martes','Jueves','Sábado'], exercises:['EJ-002','EJ-004','EJ-006','EJ-009'] }
+  { id:'u1', name:'María Fernanda', document:'4.281.***', level:'Basico', plan:'Fuerza · Tren superior', days:['Lunes','Miércoles','Viernes'], exercises:['1','3','5','10'] },
+  { id:'u2', name:'Andrés Pereira', document:'3.904.***', level:'Avanzado', plan:'Acondicionamiento', days:['Martes','Jueves','Sábado'], exercises:['2','4','6','9'] }
 ];
