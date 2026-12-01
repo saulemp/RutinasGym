@@ -64,6 +64,28 @@ export function initDatabase() {
       PRIMARY KEY(template_id,muscle),
       UNIQUE(template_id,position)
     );
+    CREATE TABLE IF NOT EXISTS routine_plans (
+      plan_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      is_standard INTEGER NOT NULL DEFAULT 0 CHECK(is_standard IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS routine_plans_standard_ix ON routine_plans(is_standard) WHERE is_standard=1;
+    CREATE TABLE IF NOT EXISTS routine_plan_days (
+      plan_day_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      plan_id INTEGER NOT NULL REFERENCES routine_plans(plan_id) ON DELETE CASCADE,
+      training_day INTEGER NOT NULL CHECK(training_day BETWEEN 1 AND 7),
+      name TEXT NOT NULL,
+      UNIQUE(plan_id,training_day)
+    );
+    CREATE TABLE IF NOT EXISTS routine_plan_exercises (
+      plan_day_id INTEGER NOT NULL REFERENCES routine_plan_days(plan_day_id) ON DELETE CASCADE,
+      exercise_id INTEGER NOT NULL REFERENCES exercises(exercise_id),
+      position INTEGER NOT NULL,
+      PRIMARY KEY(plan_day_id,exercise_id),
+      UNIQUE(plan_day_id,position)
+    );
     CREATE INDEX IF NOT EXISTS member_routines_user_ix ON member_routines(user_id, is_active);
     CREATE INDEX IF NOT EXISTS routine_exercises_position_ix ON routine_exercises(routine_id, position);
     CREATE INDEX IF NOT EXISTS app_users_document_ix ON app_users(document_norm);
@@ -83,6 +105,21 @@ export function initDatabase() {
     addTemplate.run(name,day);
     const templateId = getTemplate.get(day).template_id;
     muscles.forEach((muscle,index)=>addMuscle.run(templateId,muscle,index+1));
+  }
+  // Bootstrap the editable standard plan once, preserving the established weekly schedule.
+  if (!db.prepare('SELECT 1 FROM routine_plans WHERE is_standard=1').get()) {
+    const standardPlan=db.prepare('INSERT INTO routine_plans(name,is_standard) VALUES(?,1)').run('Rutina estándar');
+    const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
+    const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) VALUES(?,?,?)');
+    const firstExercise=db.prepare('SELECT exercise_id FROM exercises WHERE is_active=1 AND muscle=? ORDER BY CAST(code AS INTEGER),code LIMIT 1');
+    for (const [day,name,muscles] of standards) {
+      const planDay=addDay.run(standardPlan.lastInsertRowid,day,name);
+      let position=0;
+      for (const muscle of muscles) {
+        const exercise=firstExercise.get(muscle);
+        if (exercise) addExercise.run(planDay.lastInsertRowid,exercise.exercise_id,++position);
+      }
+    }
   }
 }
 
