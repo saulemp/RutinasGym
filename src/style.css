@@ -19,3 +19,6 @@
 @media(max-width:700px){.routine-library-list,.routine-library-editor{padding:13px}.assign-plan-line{align-items:stretch;flex-direction:column}.assign-plan-line .outline-btn{width:100%}}
 .routine-library-editor .admin-slot{grid-template-columns:25px minmax(120px,.8fr) minmax(180px,1.2fr) 24px}
 @media(max-width:700px){.routine-library-editor .admin-slot{grid-template-columns:20px minmax(105px,.8fr) minmax(125px,1.2fr) 22px}}
+
+/* Tap an exercise image to inspect its full-size version. */
+.exercise-image.image-zoom-trigger{appearance:none;padding:0;border:0;width:100%;display:block;text-align:initial;cursor:zoom-in;color:inherit}.catalog-image img.image-zoom-trigger{cursor:zoom-in}.image-zoom-open{overflow:hidden}.image-zoom-backdrop{position:fixed;z-index:10000;inset:0;background:rgba(10,16,13,.94);display:grid;place-items:center;padding:24px}.image-zoom-full{display:block;max-width:96vw;max-height:94vh;width:auto;height:auto;object-fit:contain;border-radius:4px}.image-zoom-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#17231dcc;color:white;font-size:29px;line-height:1;z-index:1}.image-zoom-close:hover{background:#ffffff30}
