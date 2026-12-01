@@ -15,7 +15,7 @@ The API initializes the schema idempotently. Passwords are stored only as bcrypt
 
 ## Endpoints
 
-- `POST /api/auth/login` — username or identity document + password; rate-limited; session is an HttpOnly cookie.
+- `POST /api/auth/login` — username or identity document + password; rate-limited; session is an HttpOnly cookie plus a short-lived token for the separate Hostinger origin.
 - `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/routines/today`, `GET /api/exercises` — signed-in member.
 - `GET /api/admin/users/search?document=...`, `GET/PUT /api/admin/users/:id/routines`, `POST /api/admin/users`, `POST /api/admin/exercises` — admin only.

@@ -15,13 +15,15 @@ export async function issueSession(res, user) {
     httpOnly: true, secure: process.env.NODE_ENV === 'production',
     sameSite: process.env.COOKIE_SAME_SITE || 'lax', path: '/', maxAge: 8 * 60 * 60 * 1000
   });
+  return token;
 }
 export function clearSession(res) {
   res.clearCookie(cookieName, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: process.env.COOKIE_SAME_SITE || 'lax', path: '/' });
 }
 export async function requireAuth(req, res, next) {
   try {
-    const token = req.cookies?.[cookieName];
+    const bearer = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1];
+    const token = req.cookies?.[cookieName] || bearer;
     if (!token) return res.status(401).json({ error: 'Inicia sesión para continuar.' });
     const { payload } = await jwtVerify(token, secret());
     req.auth = { userId: Number(payload.sub), role: payload.role, name: payload.name };

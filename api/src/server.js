@@ -27,8 +27,8 @@ app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     const norm = identifier.replace(/[^0-9a-z]/gi, '').toUpperCase();
     const row = db.prepare(`SELECT user_id, full_name, password_hash, role, difficulty_level, is_active FROM app_users WHERE document_norm=? OR username_norm=?`).get(norm, norm);
     if (!row || row.is_active !== 1 || !(await bcrypt.compare(password, row.password_hash))) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
-    await issueSession(res, { user_id: row.user_id, full_name: row.full_name, role: row.role });
-    res.json({ user: { id: row.user_id, name: row.full_name, role: row.role, level: row.difficulty_level } });
+    const token = await issueSession(res, { user_id: row.user_id, full_name: row.full_name, role: row.role });
+    res.json({ token, user: { id: row.user_id, name: row.full_name, role: row.role, level: row.difficulty_level } });
   } catch (e) { next(e); }
 });
 app.post('/api/auth/logout', (_req, res) => { clearSession(res); res.json({ ok: true }); });
