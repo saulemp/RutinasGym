@@ -9,7 +9,7 @@ The browser never connects directly to Oracle. This API owns authentication, aut
 3. Connect as the application schema owner and run `sql/schema.sql` once.
 4. Configure environment variables using `.env.example` as a checklist. Store secrets and wallet files in the API host's protected configuration, not in GitHub or the web root.
 5. In this folder run `npm ci && npm start`. The API listens on `PORT`; check `/api/health`.
-6. From a trusted terminal, provision the first administrator with `ADMIN_DOCUMENT`, `ADMIN_NAME`, `ADMIN_PASSWORD` and `npm run create-admin`. The admin password must be at least 14 characters. Do not put it in browser JavaScript or Git history.
+6. If upgrading an existing database, run `sql/migrate-username.sql` once. From a trusted terminal, provision the first administrator with `ADMIN_USERNAME`, `ADMIN_DOCUMENT`, `ADMIN_NAME`, `ADMIN_PASSWORD` and `npm run create-admin`. Inject these values through the API host's protected environment; do not put the password in browser JavaScript or Git history.
 7. Import the exercise library with `npm run import-exercises`. It preserves the numeric codes from the workbook. The legacy sheet has one series/repetitions string per exercise, so initial import uses that value for each level.
 
 Oracle Autonomous Database thin-driver connections can use a walletless secure connect descriptor. If using a wallet, mount it outside the web root and set `ORACLE_WALLET_DIR` and wallet password as secret environment variables.
@@ -22,7 +22,7 @@ Set the deployed frontend's `config.js` value `window.RUTINAS_GYM_API_BASE` to t
 
 ## Endpoints
 
-- `POST /api/auth/login` — document + password; rate-limited; session is an HttpOnly cookie.
+- `POST /api/auth/login` — username or identity document + password; rate-limited; session is an HttpOnly cookie.
 - `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/routines/today`, `GET /api/exercises` — signed-in member.
 - `GET /api/admin/users/search?document=...`, `GET/PUT /api/admin/users/:id/routines`, `POST /api/admin/users`, `POST /api/admin/exercises` — admin only.

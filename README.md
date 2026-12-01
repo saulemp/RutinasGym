@@ -16,6 +16,6 @@ See [api/README.md](api/README.md). The server-side API uses Oracle Autonomous D
 
 To prepare the Oracle exercise catalog, the workbook's `Ejercicios` tab was imported to `api/data/seed-exercises.json` (120 records with original codes). The sheet contains one legacy series/repetitions value per exercise, not separate values per difficulty; the importer initially applies that value to all three levels. New exercises have editable Básico/Avanzado/Experto values.
 
-## Preview
+## Sign-in
 
-The sign-in page includes clearly labeled user/instructor previews using fictitious local data. These previews do not authenticate or connect to Oracle. Real accounts must be created through the protected admin API after the database is configured.
+The initial page contains only the sign-in form. After the API authenticates the account, the app routes administrators to the instructor panel and members to their routine. Sign-in accepts the member identity document or an assigned username. The Oracle API must be configured before accounts can sign in.

@@ -23,15 +23,15 @@ app.get('/api/health', async (_req, res) => {
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false, message: { error: 'Demasiados intentos. Intenta nuevamente en 15 minutos.' } });
 app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
   try {
-    const document = String(req.body?.document || '').trim();
+    const identifier = String(req.body?.login ?? req.body?.document ?? '').trim();
     const password = String(req.body?.password || '');
-    if (!document || !password || password.length > 200) return res.status(400).json({ error: 'Ingresa documento y contraseña.' });
-    const norm = document.replace(/[^0-9a-z]/gi, '').toUpperCase();
+    if (!identifier || !password || password.length > 200) return res.status(400).json({ error: 'Ingresa usuario o cédula y contraseña.' });
+    const norm = identifier.replace(/[^0-9a-z]/gi, '').toUpperCase();
     const row = await withConnection(async c => {
-      const r = await c.execute(`SELECT user_id, full_name, password_hash, role, difficulty_level, is_active FROM app_users WHERE document_norm = :doc`, { doc: norm }, { outFormat: 4002 });
+      const r = await c.execute(`SELECT user_id, full_name, password_hash, role, difficulty_level, is_active FROM app_users WHERE document_norm = :login OR username_norm = :login`, { login: norm }, { outFormat: 4002 });
       return r.rows?.[0];
     });
-    if (!row || Number(row.IS_ACTIVE) !== 1 || !(await bcrypt.compare(password, row.PASSWORD_HASH))) return res.status(401).json({ error: 'Documento o contraseña incorrectos.' });
+    if (!row || Number(row.IS_ACTIVE) !== 1 || !(await bcrypt.compare(password, row.PASSWORD_HASH))) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     await issueSession(res, { user_id: row.USER_ID, full_name: row.FULL_NAME, role: row.ROLE });
     res.json({ user: { id: Number(row.USER_ID), name: row.FULL_NAME, role: row.ROLE, level: row.DIFFICULTY_LEVEL } });
   } catch (e) { next(e); }
