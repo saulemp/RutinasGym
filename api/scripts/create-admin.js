@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { withConnection, closePool } from '../src/db.js';
+import { db, initDatabase, closePool } from '../src/db.js';
 
 const username = String(process.env.ADMIN_USERNAME || '').trim();
 const document = String(process.env.ADMIN_DOCUMENT || '').trim();
@@ -14,21 +14,18 @@ if (!norm || !usernameNorm || !name || !password || password.length > 200) {
 }
 
 try {
+  initDatabase();
   const hash = await bcrypt.hash(password, 12);
-  await withConnection(async c => {
-    await c.execute(`MERGE INTO app_users dst
-      USING (SELECT :norm document_norm FROM dual) src
-      ON (dst.document_norm = src.document_norm)
-      WHEN MATCHED THEN UPDATE SET dst.username_norm=:usernameNorm, dst.full_name=:name,
-        dst.password_hash=:hash, dst.role='admin', dst.is_active=1
-      WHEN NOT MATCHED THEN INSERT (document_id, document_norm, username_norm, full_name, password_hash, difficulty_level, role)
-        VALUES (:document, :norm, :usernameNorm, :name, :hash, 'Basico', 'admin')`,
-      { document, norm, usernameNorm, name, hash }, { autoCommit: true });
-  });
+  const existing = db.prepare('SELECT user_id FROM app_users WHERE document_norm=?').get(norm);
+  if (existing) {
+    db.prepare(`UPDATE app_users SET username_norm=?, full_name=?, password_hash=?, role='admin', is_active=1 WHERE user_id=?`).run(usernameNorm, name, hash, existing.user_id);
+  } else {
+    db.prepare(`INSERT INTO app_users(document_id,document_norm,username_norm,full_name,password_hash,difficulty_level,role) VALUES(?,?,?,?,?,'Basico','admin')`).run(document, norm, usernameNorm, name, hash);
+  }
   console.log('Administrator account provisioned or updated.');
 } catch (e) {
   console.error('Could not provision administrator account:', e.message);
   process.exitCode = 1;
 } finally {
-  try { await closePool(); } catch {}
+  try { closePool(); } catch {}
 }

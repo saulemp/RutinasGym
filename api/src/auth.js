@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
-import { withConnection } from './db.js';
+import { db } from './db.js';
 
 const cookieName = 'rg_session';
 function secret() {
@@ -31,7 +31,7 @@ export async function requireAuth(req, res, next) {
 export async function requireAdmin(req, res, next) {
   if (req.auth?.role !== 'admin') return res.status(403).json({ error: 'Acceso solo para instructores.' });
   try {
-    const valid = await withConnection(async c => { const r=await c.execute(`SELECT role FROM app_users WHERE user_id=:id AND is_active=1`,{id:req.auth.userId},{outFormat:4002}); return r.rows?.[0]?.ROLE==='admin'; });
+    const valid = db.prepare(`SELECT role FROM app_users WHERE user_id=? AND is_active=1`).get(req.auth.userId)?.role === 'admin';
     if (!valid) return res.status(403).json({ error: 'Acceso solo para instructores.' });
     next();
   } catch { res.status(503).json({ error: 'Servicio de base de datos no disponible.' }); }

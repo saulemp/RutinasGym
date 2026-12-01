@@ -1,33 +1,61 @@
-import oracledb from 'oracledb';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
-oracledb.fetchAsString = [oracledb.CLOB];
-let poolPromise;
-export async function getPool() {
-  if (!poolPromise) {
-    const config = {
-      user: process.env.ORACLE_USER,
-      password: process.env.ORACLE_PASSWORD,
-      connectString: process.env.ORACLE_CONNECT_STRING,
-      poolMin: Number(process.env.ORACLE_POOL_MIN || 1),
-      poolMax: Number(process.env.ORACLE_POOL_MAX || 5),
-      poolIncrement: 1
-    };
-    if (!config.user || !config.password || !config.connectString) {
-      throw new Error('Oracle database environment is not configured');
-    }
-    if (process.env.ORACLE_WALLET_DIR) {
-      config.walletLocation = process.env.ORACLE_WALLET_DIR;
-      config.walletPassword = process.env.ORACLE_WALLET_PASSWORD;
-    }
-    poolPromise = oracledb.createPool(config);
-  }
-  return poolPromise;
-}
-export async function closePool() { if (poolPromise) { const p=await poolPromise; await p.close(10); poolPromise=null; } }
+const file = process.env.DB_PATH || '/mnt/videos/RutinasGymData/rutinas-gym.sqlite';
+mkdirSync(dirname(file), { recursive: true });
+export const db = new DatabaseSync(file);
+db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
 
-export async function withConnection(fn) {
-  const pool = await getPool();
-  const connection = await pool.getConnection();
-  try { return await fn(connection); }
-  finally { await connection.close(); }
+export function initDatabase() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS app_users (
+      user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      document_id TEXT NOT NULL,
+      document_norm TEXT NOT NULL UNIQUE,
+      username_norm TEXT UNIQUE,
+      full_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      difficulty_level TEXT NOT NULL DEFAULT 'Basico' CHECK(difficulty_level IN ('Basico','Avanzado','Experto')),
+      role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('member','admin')),
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS exercises (
+      exercise_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      image_url TEXT,
+      description TEXT NOT NULL,
+      muscle TEXT,
+      sets_reps_basic TEXT NOT NULL,
+      sets_reps_advanced TEXT NOT NULL,
+      sets_reps_expert TEXT NOT NULL,
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS member_routines (
+      routine_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES app_users(user_id),
+      routine_name TEXT NOT NULL,
+      training_day INTEGER NOT NULL CHECK(training_day BETWEEN 1 AND 7),
+      is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id, training_day)
+    );
+    CREATE TABLE IF NOT EXISTS routine_exercises (
+      routine_id INTEGER NOT NULL REFERENCES member_routines(routine_id) ON DELETE CASCADE,
+      exercise_id INTEGER NOT NULL REFERENCES exercises(exercise_id),
+      position INTEGER NOT NULL,
+      sets_reps_override TEXT,
+      PRIMARY KEY(routine_id, exercise_id),
+      UNIQUE(routine_id, position)
+    );
+    CREATE INDEX IF NOT EXISTS member_routines_user_ix ON member_routines(user_id, is_active);
+    CREATE INDEX IF NOT EXISTS routine_exercises_position_ix ON routine_exercises(routine_id, position);
+    CREATE INDEX IF NOT EXISTS app_users_document_ix ON app_users(document_norm);
+  `);
 }
+
+export function withConnection(fn) { return Promise.resolve(fn(db)); }
+export function closePool() { db.close(); }

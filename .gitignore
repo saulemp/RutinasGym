@@ -5,6 +5,9 @@ dist
 !.env.example
 .DS_Store
 api/node_modules
+api/data/*.sqlite
+api/data/*.sqlite-shm
+api/data/*.sqlite-wal
 api/.env
 api/.env.*
 !api/.env.example
