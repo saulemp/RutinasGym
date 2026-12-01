@@ -1,32 +1,21 @@
 # RutinasGym — PuertoFit
 
-Primera versión responsive de la experiencia de rutinas. Incluye vista de usuario, catálogo y editor de rutinas para instructor, con datos de demostración.
+Responsive web app for member sign-in, today's workout, instructor search by identity document, difficulty-level selection and dynamic exercise assignment.
 
-## Desarrollo
+## Frontend deployment on Hostinger
 
-```bash
-npm install
-npm run dev
-```
+This repository includes a static production build in its root for Hostinger Git Deployment to `public_html`. Connect branch `main` and deploy the repository root. The backend is separate and must be configured before real user login works.
 
-## Compilar
+`public/config.js` is copied into the deployed root and controls the API endpoint. Its default is `/api` (same-origin reverse proxy). After deploying the API, point it to the HTTPS API origin, for example `https://api.example.com/api`, if Hostinger cannot proxy `/api` to the Node service. Set matching CORS origins and cookie settings in the API environment.
 
-```bash
-npm run build
-```
+When changing frontend sources, run `npm install && npm run build`, then commit and push both source and generated root files. The build script refreshes the Hostinger-ready static files.
 
-## Hostinger
+## API + Oracle setup
 
-El repositorio incluye el build estático en la raíz, preparado para Git Deployment de Hostinger hacia `public_html`. Conecta la rama `main` y despliega la raíz del repositorio.
+See [api/README.md](api/README.md). The server-side API uses Oracle Autonomous Database/Oracle Database, bcrypt password hashes, HttpOnly session cookies, login rate limiting and admin-only routes. Do not expose database credentials or wallets in the browser or GitHub.
 
-Si haces cambios al código fuente, ejecuta `npm install && npm run build` antes de subirlos. El script actualiza tanto `dist/` como los archivos compilados de la raíz que Hostinger publica.
+To prepare the Oracle exercise catalog, the workbook's `Ejercicios` tab was imported to `api/data/seed-exercises.json` (120 records with original codes). The sheet contains one legacy series/repetitions value per exercise, not separate values per difficulty; the importer initially applies that value to all three levels. New exercises have editable Básico/Avanzado/Experto values.
 
-En hosting compartido también puedes subir directamente el contenido de `dist/` a `public_html`.
+## Preview
 
-## Alcance de v0.1
-
-- Catálogo de ejercicios con código, imagen, descripción y series/repeticiones por nivel.
-- Asignación de ejercicios a las rutinas de usuarios.
-- Vistas visuales de usuario e instructor con cambio de rol para revisar el prototipo.
-- Los datos son mock/locales para demostración: este frontend no implementa autenticación real ni almacena cédulas/contraseñas. Antes de operar con usuarios reales se debe conectar a una base de datos y autenticación segura.
-- No incluye la apertura de catraca ni datos de socios importados.
+The sign-in page includes clearly labeled user/instructor previews using fictitious local data. These previews do not authenticate or connect to Oracle. Real accounts must be created through the protected admin API after the database is configured.
