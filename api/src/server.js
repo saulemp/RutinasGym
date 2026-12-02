@@ -200,6 +200,18 @@ app.get('/api/admin/users/:id', requireAuth, requireAdmin, (req,res)=>{
   if(!x)return res.status(404).json({error:'Usuario no encontrado.'});
   res.json({user:{id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,createdAt:x.created_at}});
 });
+app.put('/api/admin/users/:id', requireAuth, requireAdmin, async (req,res,next)=>{
+  try{
+    const id=Number(req.params.id),document=String(req.body?.document||'').trim(),name=String(req.body?.name||'').trim(),level=String(req.body?.level||''),expiresOn=String(req.body?.expiresOn||'').trim(),password=String(req.body?.password||'');
+    const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
+    if(!Number.isSafeInteger(id)||!norm||norm.length>32||!name||name.length>160||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||password&&(password.length<6||password.length>200))return res.status(400).json({error:'Revisa nombre, documento, nivel, vencimiento o contraseña (mínimo 6 caracteres si vas a cambiarla).'});
+    const user=db.prepare(`SELECT user_id FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(id);if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
+    const conflict=db.prepare(`SELECT user_id FROM app_users WHERE user_id<>? AND (document_norm=? OR username_norm=?) LIMIT 1`).get(id,norm,norm);if(conflict)return res.status(409).json({error:'Ese documento ya está asociado a otra cuenta.'});
+    if(password){const hash=await bcrypt.hash(password,12);db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=?,password_hash=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,hash,id);}
+    else db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,id);
+    res.json({ok:true,user:{id,document,name,level,expiresOn}});
+  }catch(e){next(e);}
+});
 app.get('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res)=>{
   const rows=db.prepare(`SELECT mr.routine_id,mr.routine_name,mr.training_day,e.code,e.name,e.image_url,e.description,e.muscle,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert,re.position,re.sets_reps_override FROM member_routines mr LEFT JOIN routine_exercises re ON re.routine_id=mr.routine_id LEFT JOIN exercises e ON e.exercise_id=re.exercise_id AND e.is_active=1 WHERE mr.user_id=? AND mr.is_active=1 ORDER BY mr.training_day,re.position`).all(Number(req.params.id));
   const map=new Map();
@@ -241,6 +253,15 @@ app.post('/api/admin/exercises', requireAuth, requireAdmin, (req,res,next)=>{
     db.prepare(`INSERT INTO exercises(code,name,image_url,description,muscle,sets_reps_basic,sets_reps_advanced,sets_reps_expert) VALUES(?,?,?,?,?,?,?,?)`).run(code,name,x.image||null,description,x.muscle||null,levels.Basico,levels.Avanzado,levels.Experto);
     res.status(201).json({ok:true,code});
   }catch(e){if(String(e.message).includes('UNIQUE'))return res.status(409).json({error:'Ese código de ejercicio ya existe.'});next(e);}
+});
+app.put('/api/admin/exercises/:code', requireAuth, requireAdmin, (req,res,next)=>{
+  try{
+    const code=String(req.params.code||'').trim(),x=req.body||{},name=String(x.name||'').trim(),description=String(x.description||'').trim(),levels=x.levels||{};
+    if(!/^[A-Z0-9][A-Z0-9_-]{0,31}$/i.test(code)||!name||name.length>160||!description||!levels.Basico||!levels.Avanzado||!levels.Experto)return res.status(400).json({error:'Completa nombre, descripción y los tres niveles.'});
+    const result=db.prepare(`UPDATE exercises SET name=?,image_url=?,description=?,muscle=?,sets_reps_basic=?,sets_reps_advanced=?,sets_reps_expert=? WHERE code=? AND is_active=1`).run(name,String(x.image||'').trim()||null,description,String(x.muscle||'').trim()||null,String(levels.Basico),String(levels.Avanzado),String(levels.Experto),code);
+    if(!result.changes)return res.status(404).json({error:'Ejercicio no encontrado.'});
+    res.json({ok:true,code});
+  }catch(e){next(e);}
 });
 app.use((err,_req,res,_next)=>{console.error('API error:',err.message);if(res.headersSent)return;res.status(500).json({error:'No se pudo completar la solicitud.'});});
 const host=process.env.HOST || '127.0.0.1';
