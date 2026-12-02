@@ -19,23 +19,31 @@ app.use(cookieParser());
 app.get('/api/health', (_req, res) => res.json({ ok: true, database: 'connected', engine: 'sqlite' }));
 
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false, message: { error: 'Demasiados intentos. Intenta nuevamente en 15 minutos.' } });
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
   try {
     const identifier = String(req.body?.login ?? req.body?.document ?? '').trim();
     const password = String(req.body?.password || '');
     if (!identifier || !password || password.length > 200) return res.status(400).json({ error: 'Ingresa usuario o cédula y contraseña.' });
     const norm = identifier.replace(/[^0-9a-z]/gi, '').toUpperCase();
-    const row = db.prepare(`SELECT user_id, full_name, password_hash, role, difficulty_level, is_active FROM app_users WHERE document_norm=? OR username_norm=?`).get(norm, norm);
+    const row = db.prepare(`SELECT user_id, full_name, password_hash, role, difficulty_level, is_active, expires_on FROM app_users WHERE document_norm=? OR username_norm=?`).get(norm, norm);
     if (!row || row.is_active !== 1 || !(await bcrypt.compare(password, row.password_hash))) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+    const today = new Date().toISOString().slice(0, 10);
+    if (row.role === 'member' && row.expires_on && row.expires_on < today) return res.status(403).json({ error: `Tu acceso venció el ${row.expires_on.split('-').reverse().join('/')}. Contacta al instructor.` });
     const token = await issueSession(res, { user_id: row.user_id, full_name: row.full_name, role: row.role });
-    res.json({ token, user: { id: row.user_id, name: row.full_name, role: row.role, level: row.difficulty_level } });
+    res.json({ token, user: { id: row.user_id, name: row.full_name, role: row.role, level: row.difficulty_level, expiresOn: row.expires_on } });
   } catch (e) { next(e); }
 });
 app.post('/api/auth/logout', (_req, res) => { clearSession(res); res.json({ ok: true }); });
 app.get('/api/auth/me', requireAuth, (req, res) => {
-  const row = db.prepare(`SELECT user_id, document_id, full_name, role, difficulty_level FROM app_users WHERE user_id=? AND is_active=1`).get(req.auth.userId);
+  const row = db.prepare(`SELECT user_id, document_id, full_name, role, difficulty_level, expires_on FROM app_users WHERE user_id=? AND is_active=1`).get(req.auth.userId);
   if (!row) { clearSession(res); return res.status(401).json({ error: 'Cuenta inactiva.' }); }
-  res.json({ user: { id: row.user_id, document: row.document_id, name: row.full_name, role: row.role, level: row.difficulty_level } });
+  if (row.role === 'member' && row.expires_on && row.expires_on < new Date().toISOString().slice(0, 10)) { clearSession(res); return res.status(403).json({ error: `Tu acceso venció el ${row.expires_on.split('-').reverse().join('/')}. Contacta al instructor.` }); }
+  res.json({ user: { id: row.user_id, document: row.document_id, name: row.full_name, role: row.role, level: row.difficulty_level, expiresOn: row.expires_on } });
 });
 app.get('/api/exercises', requireAuth, (_req, res) => {
   const exercises = db.prepare(`SELECT code, name, image_url, description, muscle, sets_reps_basic, sets_reps_advanced, sets_reps_expert FROM exercises WHERE is_active=1 ORDER BY code`).all()
@@ -124,14 +132,14 @@ app.post('/api/admin/users/:id/assign-routine-plan', requireAuth, requireAdmin, 
 });
 app.post('/api/admin/users', requireAuth, requireAdmin, async (req,res,next)=>{
   try{
-    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico');
+    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), expiresOn=String(req.body?.expiresOn||'').trim();
     const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
-    if(!norm||norm.length>32||!name||name.length>160||password.length<10||password.length>200||!['Basico','Avanzado','Experto'].includes(level))return res.status(400).json({error:'Documento, nombre, nivel y contraseña inicial válida son obligatorios (mínimo 10 caracteres).'});
+    if(!norm||norm.length>32||!name||name.length>160||password.length<10||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, nivel, vencimiento futuro y contraseña inicial válida (mínimo 10 caracteres).'});
     const hash=await bcrypt.hash(password,12);
     db.exec('BEGIN IMMEDIATE');
     let exercisesAssigned=0;
     try {
-      const inserted=db.prepare(`INSERT INTO app_users(document_id,document_norm,full_name,password_hash,difficulty_level,role) VALUES(?,?,?,?,?,'member')`).run(document,norm,name,hash,level);
+      const inserted=db.prepare(`INSERT INTO app_users(document_id,document_norm,full_name,password_hash,difficulty_level,role,expires_on) VALUES(?,?,?,?,?,'member',?)`).run(document,norm,name,hash,level,expiresOn);
       const userId=inserted.lastInsertRowid;
       const standard=db.prepare('SELECT plan_id FROM routine_plans WHERE is_standard=1').get();
       const planDays=standard?db.prepare('SELECT plan_day_id,training_day,name FROM routine_plan_days WHERE plan_id=? ORDER BY training_day').all(standard.plan_id):[];
@@ -152,9 +160,19 @@ app.get('/api/admin/users/search', requireAuth, requireAdmin, (req, res) => {
   const raw=String(req.query.document||'').trim();
   if(!raw)return res.status(400).json({error:'Ingresa el documento para buscar.'});
   const norm=raw.replace(/[^0-9a-z]/gi,'').toUpperCase();
-  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level FROM app_users WHERE is_active=1 AND document_norm LIKE ? ORDER BY full_name LIMIT 20`).all(`%${norm}%`)
-    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level}));
+  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' AND document_norm LIKE ? ORDER BY full_name COLLATE NOCASE LIMIT 20`).all(`%${norm}%`)
+    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on}));
   res.json({users});
+});
+app.get('/api/admin/users', requireAuth, requireAdmin, (_req,res)=>{
+  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
+    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on}));
+  res.json({users});
+});
+app.get('/api/admin/users/:id', requireAuth, requireAdmin, (req,res)=>{
+  const x=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on,created_at FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(Number(req.params.id));
+  if(!x)return res.status(404).json({error:'Usuario no encontrado.'});
+  res.json({user:{id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,createdAt:x.created_at}});
 });
 app.get('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res)=>{
   const rows=db.prepare(`SELECT mr.routine_id,mr.routine_name,mr.training_day,e.code,e.name,e.image_url,e.description,e.muscle,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert,re.position,re.sets_reps_override FROM member_routines mr LEFT JOIN routine_exercises re ON re.routine_id=mr.routine_id LEFT JOIN exercises e ON e.exercise_id=re.exercise_id AND e.is_active=1 WHERE mr.user_id=? AND mr.is_active=1 ORDER BY mr.training_day,re.position`).all(Number(req.params.id));
@@ -164,12 +182,12 @@ app.get('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res)=>{
 });
 app.put('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res,next)=>{
   try{
-    const id=Number(req.params.id),level=req.body?.level,routines=req.body?.routines;
-    if(!Number.isSafeInteger(id)||!['Basico','Avanzado','Experto'].includes(level)||!Array.isArray(routines)||routines.length>7)return res.status(400).json({error:'Datos de rutina inválidos.'});
+    const id=Number(req.params.id),level=req.body?.level,routines=req.body?.routines,expiresOn=String(req.body?.expiresOn||'').trim();
+    if(!Number.isSafeInteger(id)||!['Basico','Avanzado','Experto'].includes(level)||!Array.isArray(routines)||routines.length>7||!isValidDate(expiresOn))return res.status(400).json({error:'Datos de usuario o rutina inválidos.'});
     const user=db.prepare(`SELECT user_id FROM app_users WHERE user_id=? AND is_active=1`).get(id);if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
     db.exec('BEGIN IMMEDIATE');
     try{
-      db.prepare(`UPDATE app_users SET difficulty_level=? WHERE user_id=?`).run(level,id);
+      db.prepare(`UPDATE app_users SET difficulty_level=?,expires_on=? WHERE user_id=?`).run(level,expiresOn,id);
       const daySeen=new Set();
       for(const routine of routines){const day=Number(routine.day);const codes=[...new Set((routine.exercises||[]).map(x=>String(x.code)))];if(day<1||day>7||daySeen.has(day)||codes.length>60)throw new Error('Datos de rutina inválidos.');daySeen.add(day);if(day===7&&codes.length===0)continue;
         let current=db.prepare(`SELECT routine_id FROM member_routines WHERE user_id=? AND training_day=?`).get(id,day);let rid;

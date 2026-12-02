@@ -21,3 +21,5 @@ New member accounts receive six standard routines automatically: Monday/Wednesda
 - `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/routines/today`, `GET /api/exercises` — signed-in member.
 - `GET /api/admin/users/search?document=...`, `GET/PUT /api/admin/users/:id/routines`, `POST /api/admin/users`, `POST /api/admin/exercises` — admin only.
+
+Member accounts store an optional `expires_on` date (ISO `YYYY-MM-DD`). New accounts require a future expiration date; instructors can view/update it on the member profile. Expired members are rejected at login with an expiration notice. The administrator can list active member accounts alphabetically with `GET /api/admin/users` and load a member profile with `GET /api/admin/users/:id`.

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS app_users (
   difficulty_level TEXT NOT NULL DEFAULT 'Basico' CHECK(difficulty_level IN ('Basico','Avanzado','Experto')),
   role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('member','admin')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+  expires_on TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

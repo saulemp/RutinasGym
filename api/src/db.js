@@ -19,6 +19,7 @@ export function initDatabase() {
       difficulty_level TEXT NOT NULL DEFAULT 'Basico' CHECK(difficulty_level IN ('Basico','Avanzado','Experto')),
       role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('member','admin')),
       is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+      expires_on TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS exercises (
@@ -90,6 +91,8 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS routine_exercises_position_ix ON routine_exercises(routine_id, position);
     CREATE INDEX IF NOT EXISTS app_users_document_ix ON app_users(document_norm);
   `);
+  const userColumns = db.prepare('PRAGMA table_info(app_users)').all().map(column => column.name);
+  if (!userColumns.includes('expires_on')) db.exec('ALTER TABLE app_users ADD COLUMN expires_on TEXT');
   const standards = [
     [1, 'Lunes · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
     [2, 'Martes · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']],

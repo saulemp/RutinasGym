@@ -11,6 +11,7 @@ export async function api(path,{method='GET',body}={}){
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('application/json'))throw new Error('El servidor de RutinasGym no respondió correctamente. Revisa la conexión de la API.');
   const data=await response.json().catch(()=>({}));
+  if(path==='/auth/me'&&(response.status===401||response.status===403))sessionStorage.removeItem(sessionKey);
   if(!response.ok)throw new Error(data.error||`Error del servidor (${response.status}).`);
   if(path==='/auth/login'&&data.token)sessionStorage.setItem(sessionKey,data.token);
   if(path==='/auth/logout')sessionStorage.removeItem(sessionKey);
