@@ -52,6 +52,22 @@ export function initDatabase() {
       PRIMARY KEY(routine_id, exercise_id),
       UNIQUE(routine_id, position)
     );
+    CREATE TABLE IF NOT EXISTS exercise_completions (
+      completion_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES app_users(user_id),
+      routine_id INTEGER NOT NULL REFERENCES member_routines(routine_id),
+      exercise_id INTEGER NOT NULL REFERENCES exercises(exercise_id),
+      training_day INTEGER NOT NULL CHECK(training_day BETWEEN 1 AND 7),
+      performed_on TEXT NOT NULL,
+      routine_name_snapshot TEXT,
+      exercise_code_snapshot TEXT,
+      exercise_name_snapshot TEXT,
+      muscle_snapshot TEXT,
+      completed INTEGER NOT NULL DEFAULT 1 CHECK(completed IN (0,1)),
+      completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id,routine_id,exercise_id,performed_on)
+    );
+    CREATE INDEX IF NOT EXISTS exercise_completions_history_ix ON exercise_completions(user_id,performed_on,completed);
     CREATE TABLE IF NOT EXISTS routine_templates (
       template_id INTEGER PRIMARY KEY AUTOINCREMENT,
       routine_name TEXT NOT NULL,
@@ -96,6 +112,10 @@ export function initDatabase() {
   if (!userColumns.includes('expires_on')) db.exec('ALTER TABLE app_users ADD COLUMN expires_on TEXT');
   const planColumns = db.prepare('PRAGMA table_info(routine_plans)').all().map(column => column.name);
   if (!planColumns.includes('description')) db.exec("ALTER TABLE routine_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+  const completionColumns = db.prepare('PRAGMA table_info(exercise_completions)').all().map(column => column.name);
+  for (const [name,type] of [['routine_name_snapshot','TEXT'],['exercise_code_snapshot','TEXT'],['exercise_name_snapshot','TEXT'],['muscle_snapshot','TEXT']]) {
+    if (!completionColumns.includes(name)) db.exec(`ALTER TABLE exercise_completions ADD COLUMN ${name} ${type}`);
+  }
   const standards = [
     [1, 'Lunes · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
     [2, 'Martes · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']],

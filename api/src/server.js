@@ -52,12 +52,32 @@ app.get('/api/exercises', requireAuth, (_req, res) => {
 });
 app.get('/api/routines/today', requireAuth, (req, res) => {
   const day = new Date().getDay() || 7;
+  const today = new Date().toISOString().slice(0,10);
   const user = db.prepare(`SELECT user_id, full_name, difficulty_level FROM app_users WHERE user_id=? AND is_active=1`).get(req.auth.userId);
   if (!user) return res.status(404).json({error:'Usuario no encontrado.'});
-  const assignedRoutine=db.prepare(`SELECT routine_name FROM member_routines WHERE user_id=? AND training_day=? AND is_active=1`).get(req.auth.userId,day);
-  const rows = db.prepare(`SELECT mr.routine_name, e.code, e.name, e.image_url, e.description, e.muscle, e.sets_reps_basic, e.sets_reps_advanced, e.sets_reps_expert, re.sets_reps_override FROM member_routines mr JOIN routine_exercises re ON re.routine_id=mr.routine_id JOIN exercises e ON e.exercise_id=re.exercise_id WHERE mr.user_id=? AND mr.training_day=? AND mr.is_active=1 AND e.is_active=1 ORDER BY re.position`).all(req.auth.userId,day);
+  const assignedRoutine=db.prepare(`SELECT routine_id,routine_name FROM member_routines WHERE user_id=? AND training_day=? AND is_active=1`).get(req.auth.userId,day);
+  const rows = db.prepare(`SELECT mr.routine_id,mr.routine_name,e.code,e.name,e.image_url,e.description,e.muscle,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert,re.sets_reps_override,COALESCE(ec.completed,0) AS completed FROM member_routines mr JOIN routine_exercises re ON re.routine_id=mr.routine_id JOIN exercises e ON e.exercise_id=re.exercise_id LEFT JOIN exercise_completions ec ON ec.user_id=mr.user_id AND ec.routine_id=mr.routine_id AND ec.exercise_id=e.exercise_id AND ec.performed_on=? AND ec.completed=1 WHERE mr.user_id=? AND mr.training_day=? AND mr.is_active=1 AND e.is_active=1 ORDER BY re.position`).all(today,req.auth.userId,day);
   const levelKey = {Basico:'sets_reps_basic',Avanzado:'sets_reps_advanced',Experto:'sets_reps_expert'}[user.difficulty_level];
-  res.json({routine:{name:user.full_name,level:user.difficulty_level,plan:rows[0]?.routine_name||assignedRoutine?.routine_name||(day===7?'Descanso':null),exercises:rows.map(x=>({code:x.code,name:x.name,image:x.image_url,description:x.description,muscle:x.muscle,setsReps:x.sets_reps_override||x[levelKey]}))}});
+  res.json({routine:{day,routineId:rows[0]?.routine_id||assignedRoutine?.routine_id||null,name:user.full_name,level:user.difficulty_level,plan:rows[0]?.routine_name||assignedRoutine?.routine_name||(day===7?'Descanso':null),exercises:rows.map(x=>({code:x.code,name:x.name,image:x.image_url,description:x.description,muscle:x.muscle,setsReps:x.sets_reps_override||x[levelKey],completed:Boolean(x.completed)}))}});
+});
+app.get('/api/routines/week', requireAuth, (req,res)=>{
+  const today=new Date().toISOString().slice(0,10);
+  const rows=db.prepare(`SELECT mr.routine_id,mr.routine_name,mr.training_day,e.code,e.name,e.image_url,e.description,e.muscle,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert,re.sets_reps_override,COALESCE(ec.completed,0) AS completed FROM member_routines mr LEFT JOIN routine_exercises re ON re.routine_id=mr.routine_id LEFT JOIN exercises e ON e.exercise_id=re.exercise_id AND e.is_active=1 LEFT JOIN exercise_completions ec ON ec.user_id=mr.user_id AND ec.routine_id=mr.routine_id AND ec.exercise_id=e.exercise_id AND ec.performed_on=? AND ec.completed=1 WHERE mr.user_id=? AND mr.is_active=1 ORDER BY mr.training_day,re.position`).all(today,req.auth.userId);
+  const user=db.prepare('SELECT difficulty_level FROM app_users WHERE user_id=? AND is_active=1').get(req.auth.userId);
+  const levelKey={Basico:'sets_reps_basic',Avanzado:'sets_reps_advanced',Experto:'sets_reps_expert'}[user?.difficulty_level];
+  const days=new Map();for(const x of rows){if(!days.has(x.training_day))days.set(x.training_day,{routineId:x.routine_id,day:x.training_day,name:x.routine_name,exercises:[]});if(x.code)days.get(x.training_day).exercises.push({code:x.code,name:x.name,image:x.image_url,description:x.description,muscle:x.muscle,setsReps:x.sets_reps_override||x[levelKey],completed:Boolean(x.completed)});}
+  res.json({days:[...days.values()],today:new Date().getDay()||7});
+});
+app.put('/api/routines/completion', requireAuth, (req,res,next)=>{
+  try{
+    if(req.auth.role!=='member')return res.status(403).json({error:'Solo los usuarios pueden registrar sus ejercicios.'});
+    const routineId=Number(req.body?.routineId),code=String(req.body?.code||''),completed=Boolean(req.body?.completed);
+    const row=db.prepare(`SELECT mr.routine_id,mr.training_day,mr.routine_name,e.exercise_id,e.code,e.name,e.muscle FROM member_routines mr JOIN routine_exercises re ON re.routine_id=mr.routine_id JOIN exercises e ON e.exercise_id=re.exercise_id WHERE mr.routine_id=? AND mr.user_id=? AND mr.is_active=1 AND e.code=? AND e.is_active=1`).get(routineId,req.auth.userId,code);
+    if(!row)return res.status(404).json({error:'El ejercicio no pertenece a esta rutina.'});
+    const performedOn=new Date().toISOString().slice(0,10);
+    db.prepare(`INSERT INTO exercise_completions(user_id,routine_id,exercise_id,training_day,performed_on,routine_name_snapshot,exercise_code_snapshot,exercise_name_snapshot,muscle_snapshot,completed,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(user_id,routine_id,exercise_id,performed_on) DO UPDATE SET routine_name_snapshot=excluded.routine_name_snapshot,exercise_code_snapshot=excluded.exercise_code_snapshot,exercise_name_snapshot=excluded.exercise_name_snapshot,muscle_snapshot=excluded.muscle_snapshot,completed=excluded.completed,completed_at=CURRENT_TIMESTAMP`).run(req.auth.userId,row.routine_id,row.exercise_id,row.training_day,performedOn,row.routine_name,row.code,row.name,row.muscle,completed?1:0);
+    res.json({ok:true,completed,performedOn});
+  }catch(e){next(e);}
 });
 function readRoutinePlan(planId) {
   const plan=db.prepare('SELECT plan_id,name,description,is_standard FROM routine_plans WHERE plan_id=?').get(planId);
@@ -179,6 +199,13 @@ app.get('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res)=>{
   const map=new Map();
   for(const x of rows){const d=x.training_day;if(!map.has(d))map.set(d,{day:d,name:x.routine_name,exercises:[]});if(x.code)map.get(d).exercises.push({code:x.code,name:x.name,image:x.image_url,description:x.description,muscle:x.muscle,position:x.position,override:x.sets_reps_override,levels:{Basico:x.sets_reps_basic,Avanzado:x.sets_reps_advanced,Experto:x.sets_reps_expert}});}
   res.json({routines:[...map.values()]});
+});
+app.get('/api/admin/users/:id/completions', requireAuth, requireAdmin, (req,res)=>{
+  const userId=Number(req.params.id),from=String(req.query.from||''),to=String(req.query.to||''),today=new Date().toISOString().slice(0,10);
+  if(!Number.isSafeInteger(userId)||!isValidDate(from)||!isValidDate(to)||from>to||to>today||new Date(`${to}T00:00:00Z`)-new Date(`${from}T00:00:00Z`)>366*86400000)return res.status(400).json({error:'Elige un rango válido de hasta un año, sin fechas futuras.'});
+  const user=db.prepare(`SELECT 1 FROM app_users WHERE user_id=? AND role='member'`).get(userId);if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
+  const entries=db.prepare(`SELECT ec.performed_on,ec.training_day,ec.completed_at,COALESCE(ec.routine_name_snapshot,mr.routine_name) AS routine_name,COALESCE(ec.exercise_code_snapshot,e.code) AS code,COALESCE(ec.exercise_name_snapshot,e.name) AS exercise_name,COALESCE(ec.muscle_snapshot,e.muscle) AS muscle FROM exercise_completions ec JOIN member_routines mr ON mr.routine_id=ec.routine_id JOIN exercises e ON e.exercise_id=ec.exercise_id WHERE ec.user_id=? AND ec.completed=1 AND ec.performed_on BETWEEN ? AND ? ORDER BY ec.performed_on DESC,ec.completed_at DESC,ec.training_day,e.name COLLATE NOCASE`).all(userId,from,to).map(x=>({performedOn:x.performed_on,trainingDay:x.training_day,routineName:x.routine_name,code:x.code,name:x.exercise_name,muscle:x.muscle,completedAt:x.completed_at}));
+  res.json({entries});
 });
 app.put('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res,next)=>{
   try{
