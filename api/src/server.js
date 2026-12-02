@@ -24,6 +24,12 @@ function isValidDate(value) {
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+function oneMonthFromToday() {
+  const now=new Date(),day=now.getUTCDate(),next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1));
+  const lastDay=new Date(Date.UTC(next.getUTCFullYear(),next.getUTCMonth()+1,0)).getUTCDate();
+  next.setUTCDate(Math.min(day,lastDay));
+  return next.toISOString().slice(0,10);
+}
 app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
   try {
     const identifier = String(req.body?.login ?? req.body?.document ?? '').trim();
@@ -152,7 +158,7 @@ app.post('/api/admin/users/:id/assign-routine-plan', requireAuth, requireAdmin, 
 });
 app.post('/api/admin/users', requireAuth, requireAdmin, async (req,res,next)=>{
   try{
-    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), expiresOn=String(req.body?.expiresOn||'').trim();
+    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), expiresOn=String(req.body?.expiresOn||oneMonthFromToday()).trim();
     const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
     if(!norm||norm.length>32||!name||name.length>160||password.length<6||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, nivel, vencimiento futuro y una contraseña inicial de al menos 6 caracteres.'});
     const hash=await bcrypt.hash(password,12);
