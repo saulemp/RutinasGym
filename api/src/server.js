@@ -154,7 +154,7 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req,res,next)=>{
   try{
     const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), expiresOn=String(req.body?.expiresOn||'').trim();
     const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
-    if(!norm||norm.length>32||!name||name.length>160||password.length<10||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, nivel, vencimiento futuro y contraseña inicial válida (mínimo 10 caracteres).'});
+    if(!norm||norm.length>32||!name||name.length>160||password.length<6||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, nivel, vencimiento futuro y una contraseña inicial de al menos 6 caracteres.'});
     const hash=await bcrypt.hash(password,12);
     db.exec('BEGIN IMMEDIATE');
     let exercisesAssigned=0;
