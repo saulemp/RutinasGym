@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS exercises (
   sets_reps_basic TEXT NOT NULL,
   sets_reps_advanced TEXT NOT NULL,
   sets_reps_expert TEXT NOT NULL,
+  is_predefined INTEGER NOT NULL DEFAULT 0 CHECK(is_predefined IN (0,1)),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

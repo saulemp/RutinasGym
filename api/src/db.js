@@ -32,6 +32,7 @@ export function initDatabase() {
       sets_reps_basic TEXT NOT NULL,
       sets_reps_advanced TEXT NOT NULL,
       sets_reps_expert TEXT NOT NULL,
+      is_predefined INTEGER NOT NULL DEFAULT 0 CHECK(is_predefined IN (0,1)),
       is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -110,6 +111,8 @@ export function initDatabase() {
   `);
   const userColumns = db.prepare('PRAGMA table_info(app_users)').all().map(column => column.name);
   if (!userColumns.includes('expires_on')) db.exec('ALTER TABLE app_users ADD COLUMN expires_on TEXT');
+  const exerciseColumns = db.prepare('PRAGMA table_info(exercises)').all().map(column => column.name);
+  if (!exerciseColumns.includes('is_predefined')) db.exec('ALTER TABLE exercises ADD COLUMN is_predefined INTEGER NOT NULL DEFAULT 0 CHECK(is_predefined IN (0,1))');
   const planColumns = db.prepare('PRAGMA table_info(routine_plans)').all().map(column => column.name);
   if (!planColumns.includes('description')) db.exec("ALTER TABLE routine_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''");
   const completionColumns = db.prepare('PRAGMA table_info(exercise_completions)').all().map(column => column.name);

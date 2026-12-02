@@ -22,4 +22,6 @@ New member accounts receive six standard routines automatically: Monday/Wednesda
 - `GET /api/routines/today`, `GET /api/exercises` — signed-in member.
 - `GET /api/admin/users/search?document=...`, `GET/PUT /api/admin/users/:id/routines`, `POST /api/admin/users`, `POST /api/admin/exercises` — admin only.
 
+Spreadsheet exercises are marked as predefined: instructors can edit only their sets/repetitions in the app. Spreadsheet imports continue refreshing catalog metadata (name, image URL, description, and muscle group), but preserve sets/repetitions for existing codes; new spreadsheet codes receive the sheet's initial values. Exercises created in the app receive the next available numeric code starting at 1000.
+
 Member accounts store an optional `expires_on` date (ISO `YYYY-MM-DD`). New accounts require a future expiration date; instructors can view/update it on the member profile. Expired members are rejected at login with an expiration notice. The administrator can list active member accounts alphabetically with `GET /api/admin/users` and load a member profile with `GET /api/admin/users/:id`.

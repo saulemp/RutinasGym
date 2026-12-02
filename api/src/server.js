@@ -52,8 +52,8 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: { id: row.user_id, document: row.document_id, name: row.full_name, role: row.role, level: row.difficulty_level, expiresOn: row.expires_on } });
 });
 app.get('/api/exercises', requireAuth, (_req, res) => {
-  const exercises = db.prepare(`SELECT code, name, image_url, description, muscle, sets_reps_basic, sets_reps_advanced, sets_reps_expert FROM exercises WHERE is_active=1 ORDER BY code`).all()
-    .map(x => ({ code:x.code, name:x.name, image:x.image_url, description:x.description, muscle:x.muscle, levels:{Basico:x.sets_reps_basic,Avanzado:x.sets_reps_advanced,Experto:x.sets_reps_expert} }));
+  const exercises = db.prepare(`SELECT code, name, image_url, description, muscle, sets_reps_basic, sets_reps_advanced, sets_reps_expert, is_predefined FROM exercises WHERE is_active=1 ORDER BY code`).all()
+    .map(x => ({ code:x.code, name:x.name, image:x.image_url, description:x.description, muscle:x.muscle, isPredefined:Boolean(x.is_predefined), levels:{Basico:x.sets_reps_basic,Avanzado:x.sets_reps_advanced,Experto:x.sets_reps_expert} }));
   res.json({ exercises });
 });
 app.get('/api/routines/today', requireAuth, (req, res) => {
@@ -248,17 +248,28 @@ app.put('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res,nex
 });
 app.post('/api/admin/exercises', requireAuth, requireAdmin, (req,res,next)=>{
   try{
-    const x=req.body||{},code=String(x.code||'').trim(),name=String(x.name||'').trim(),description=String(x.description||'').trim(),levels=x.levels||{};
-    if(!/^[A-Z0-9][A-Z0-9_-]{0,31}$/i.test(code)||!name||!description||!levels.Basico||!levels.Avanzado||!levels.Experto)return res.status(400).json({error:'Completa código, nombre, descripción y los tres niveles.'});
-    db.prepare(`INSERT INTO exercises(code,name,image_url,description,muscle,sets_reps_basic,sets_reps_advanced,sets_reps_expert) VALUES(?,?,?,?,?,?,?,?)`).run(code,name,x.image||null,description,x.muscle||null,levels.Basico,levels.Avanzado,levels.Experto);
+    const x=req.body||{},name=String(x.name||'').trim(),description=String(x.description||'').trim(),levels=x.levels||{};
+    if(!name||name.length>160||!description||description.length>4000||!levels.Basico||!levels.Avanzado||!levels.Experto)return res.status(400).json({error:'Completa nombre, descripción y los tres niveles.'});
+    const used=db.prepare(`SELECT code FROM exercises`).all().map(row=>/^\d+$/.test(row.code)?Number(row.code):0);
+    const code=String(Math.max(999,...used.filter(n=>n>=1000))+1);
+    db.prepare(`INSERT INTO exercises(code,name,image_url,description,muscle,sets_reps_basic,sets_reps_advanced,sets_reps_expert,is_predefined) VALUES(?,?,?,?,?,?,?,?,0)`).run(code,name,String(x.image||'').trim()||null,description,x.muscle||null,String(levels.Basico),String(levels.Avanzado),String(levels.Experto));
     res.status(201).json({ok:true,code});
   }catch(e){if(String(e.message).includes('UNIQUE'))return res.status(409).json({error:'Ese código de ejercicio ya existe.'});next(e);}
 });
 app.put('/api/admin/exercises/:code', requireAuth, requireAdmin, (req,res,next)=>{
   try{
-    const code=String(req.params.code||'').trim(),x=req.body||{},name=String(x.name||'').trim(),description=String(x.description||'').trim(),levels=x.levels||{};
-    if(!/^[A-Z0-9][A-Z0-9_-]{0,31}$/i.test(code)||!name||name.length>160||!description||!levels.Basico||!levels.Avanzado||!levels.Experto)return res.status(400).json({error:'Completa nombre, descripción y los tres niveles.'});
-    const result=db.prepare(`UPDATE exercises SET name=?,image_url=?,description=?,muscle=?,sets_reps_basic=?,sets_reps_advanced=?,sets_reps_expert=? WHERE code=? AND is_active=1`).run(name,String(x.image||'').trim()||null,description,String(x.muscle||'').trim()||null,String(levels.Basico),String(levels.Avanzado),String(levels.Experto),code);
+    const code=String(req.params.code||'').trim(),x=req.body||{},levels=x.levels||{};
+    if(!/^[A-Z0-9][A-Z0-9_-]{0,31}$/i.test(code)||!levels.Basico||!levels.Avanzado||!levels.Experto)return res.status(400).json({error:'Completa las series y repeticiones de los tres niveles.'});
+    const current=db.prepare(`SELECT is_predefined FROM exercises WHERE code=? AND is_active=1`).get(code);
+    if(!current)return res.status(404).json({error:'Ejercicio no encontrado.'});
+    let result;
+    if(current.is_predefined){
+      result=db.prepare(`UPDATE exercises SET sets_reps_basic=?,sets_reps_advanced=?,sets_reps_expert=? WHERE code=? AND is_active=1`).run(String(levels.Basico),String(levels.Avanzado),String(levels.Experto),code);
+    }else{
+      const name=String(x.name||'').trim(),description=String(x.description||'').trim();
+      if(!name||name.length>160||!description||description.length>4000)return res.status(400).json({error:'Completa nombre, descripción y los tres niveles.'});
+      result=db.prepare(`UPDATE exercises SET name=?,image_url=?,description=?,muscle=?,sets_reps_basic=?,sets_reps_advanced=?,sets_reps_expert=? WHERE code=? AND is_active=1`).run(name,String(x.image||'').trim()||null,description,String(x.muscle||'').trim()||null,String(levels.Basico),String(levels.Avanzado),String(levels.Experto),code);
+    }
     if(!result.changes)return res.status(404).json({error:'Ejercicio no encontrado.'});
     res.json({ok:true,code});
   }catch(e){next(e);}
