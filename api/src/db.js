@@ -68,6 +68,7 @@ export function initDatabase() {
     CREATE TABLE IF NOT EXISTS routine_plans (
       plan_id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
       is_standard INTEGER NOT NULL DEFAULT 0 CHECK(is_standard IN (0,1)),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -93,6 +94,8 @@ export function initDatabase() {
   `);
   const userColumns = db.prepare('PRAGMA table_info(app_users)').all().map(column => column.name);
   if (!userColumns.includes('expires_on')) db.exec('ALTER TABLE app_users ADD COLUMN expires_on TEXT');
+  const planColumns = db.prepare('PRAGMA table_info(routine_plans)').all().map(column => column.name);
+  if (!planColumns.includes('description')) db.exec("ALTER TABLE routine_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''");
   const standards = [
     [1, 'Lunes · Brazos, espalda y pecho', ['BRantebrazos','BRbiceps','BRhombros','BRtriceps','ESdorsales','ESromboides','EStrapecios','BRpecho']],
     [2, 'Martes · Piernas', ['PIcuadriceps','PIgluteos','PIisquiotibiales','PIGemelos']],

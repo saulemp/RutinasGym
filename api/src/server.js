@@ -60,7 +60,7 @@ app.get('/api/routines/today', requireAuth, (req, res) => {
   res.json({routine:{name:user.full_name,level:user.difficulty_level,plan:rows[0]?.routine_name||assignedRoutine?.routine_name||(day===7?'Descanso':null),exercises:rows.map(x=>({code:x.code,name:x.name,image:x.image_url,description:x.description,muscle:x.muscle,setsReps:x.sets_reps_override||x[levelKey]}))}});
 });
 function readRoutinePlan(planId) {
-  const plan=db.prepare('SELECT plan_id,name,is_standard FROM routine_plans WHERE plan_id=?').get(planId);
+  const plan=db.prepare('SELECT plan_id,name,description,is_standard FROM routine_plans WHERE plan_id=?').get(planId);
   if(!plan)return null;
   const rows=db.prepare(`SELECT d.plan_day_id,d.training_day,d.name AS day_name,e.code,e.name AS exercise_name,e.muscle,e.image_url,e.description,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert
     FROM routine_plan_days d LEFT JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id
@@ -68,13 +68,13 @@ function readRoutinePlan(planId) {
     WHERE d.plan_id=? ORDER BY d.training_day,pe.position`).all(planId);
   const days=new Map();
   for(const row of rows){if(!days.has(row.training_day))days.set(row.training_day,{day:row.training_day,name:row.day_name,exercises:[]});if(row.code)days.get(row.training_day).exercises.push({code:row.code,name:row.exercise_name,muscle:row.muscle,image:row.image_url,description:row.description,levels:{Basico:row.sets_reps_basic,Avanzado:row.sets_reps_advanced,Experto:row.sets_reps_expert}});}
-  return {id:plan.plan_id,name:plan.name,isStandard:Boolean(plan.is_standard),days:[...days.values()]};
+  return {id:plan.plan_id,name:plan.name,description:plan.description,isStandard:Boolean(plan.is_standard),days:[...days.values()]};
 }
 app.get('/api/admin/routine-plans', requireAuth, requireAdmin, (_req,res)=>{
-  const plans=db.prepare(`SELECT p.plan_id,p.name,p.is_standard,COUNT(DISTINCT d.plan_day_id) AS day_count,COUNT(pe.exercise_id) AS exercise_count
+  const plans=db.prepare(`SELECT p.plan_id,p.name,p.description,p.is_standard,COUNT(DISTINCT d.plan_day_id) AS day_count,COUNT(pe.exercise_id) AS exercise_count
     FROM routine_plans p LEFT JOIN routine_plan_days d ON d.plan_id=p.plan_id LEFT JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id
     GROUP BY p.plan_id ORDER BY p.is_standard DESC,p.name COLLATE NOCASE`).all()
-    .map(p=>({id:p.plan_id,name:p.name,isStandard:Boolean(p.is_standard),dayCount:p.day_count,exerciseCount:p.exercise_count}));
+    .map(p=>({id:p.plan_id,name:p.name,description:p.description,isStandard:Boolean(p.is_standard),dayCount:p.day_count,exerciseCount:p.exercise_count}));
   res.json({plans});
 });
 app.get('/api/admin/routine-plans/:id', requireAuth, requireAdmin, (req,res)=>{
@@ -86,8 +86,8 @@ app.post('/api/admin/routine-plans', requireAuth, requireAdmin, (req,res,next)=>
 app.put('/api/admin/routine-plans/:id', requireAuth, requireAdmin, (req,res,next)=>saveRoutinePlan(req,res,next,true));
 function saveRoutinePlan(req,res,next,isUpdate){
   try{
-    const id=isUpdate?Number(req.params.id):null,name=String(req.body?.name||'').trim(),days=req.body?.days;
-    if((isUpdate&&(!Number.isSafeInteger(id)||!db.prepare('SELECT 1 FROM routine_plans WHERE plan_id=?').get(id)))||!name||name.length>120||!Array.isArray(days)||days.length>7)return res.status(400).json({error:'Nombre y días de rutina inválidos.'});
+    const id=isUpdate?Number(req.params.id):null,name=String(req.body?.name||'').trim(),description=String(req.body?.description||'').trim(),days=req.body?.days;
+    if((isUpdate&&(!Number.isSafeInteger(id)||!db.prepare('SELECT 1 FROM routine_plans WHERE plan_id=?').get(id)))||!name||name.length>120||description.length>240||!Array.isArray(days)||days.length>7)return res.status(400).json({error:'Nombre, descripción o días de rutina inválidos.'});
     const seenDays=new Set();
     for(const day of days){const number=Number(day.day);
       if(!Number.isInteger(number)||number<1||number>7||seenDays.has(number)||!String(day.name||'').trim()||String(day.name).length>120||!Array.isArray(day.exercises)||day.exercises.length>60)return res.status(400).json({error:'Cada día debe tener nombre y no puede repetir ejercicios.'});
@@ -98,8 +98,8 @@ function saveRoutinePlan(req,res,next,isUpdate){
     db.exec('BEGIN IMMEDIATE');
     try{
       let planId=id;
-      if(isUpdate)db.prepare('UPDATE routine_plans SET name=?,updated_at=CURRENT_TIMESTAMP WHERE plan_id=?').run(name,id);
-      else planId=db.prepare('INSERT INTO routine_plans(name) VALUES(?)').run(name).lastInsertRowid;
+      if(isUpdate)db.prepare('UPDATE routine_plans SET name=?,description=?,updated_at=CURRENT_TIMESTAMP WHERE plan_id=?').run(name,description,id);
+      else planId=db.prepare('INSERT INTO routine_plans(name,description) VALUES(?,?)').run(name,description).lastInsertRowid;
       db.prepare('DELETE FROM routine_plan_days WHERE plan_id=?').run(planId);
       const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
       const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) SELECT ?,exercise_id,? FROM exercises WHERE code=? AND is_active=1');
