@@ -92,7 +92,7 @@ app.put('/api/routines/completion', requireAuth, (req,res,next)=>{
   }catch(e){next(e);}
 });
 function readRoutinePlan(planId) {
-  const plan=db.prepare('SELECT plan_id,name,description,is_standard FROM routine_plans WHERE plan_id=?').get(planId);
+  const plan=db.prepare('SELECT plan_id,name,description,is_standard,target_gender FROM routine_plans WHERE plan_id=?').get(planId);
   if(!plan)return null;
   const rows=db.prepare(`SELECT d.plan_day_id,d.training_day,d.name AS day_name,e.code,e.name AS exercise_name,e.muscle,e.image_url,e.description,e.sets_reps_basic,e.sets_reps_advanced,e.sets_reps_expert
     FROM routine_plan_days d LEFT JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id
@@ -100,13 +100,13 @@ function readRoutinePlan(planId) {
     WHERE d.plan_id=? ORDER BY d.training_day,pe.position`).all(planId);
   const days=new Map();
   for(const row of rows){if(!days.has(row.training_day))days.set(row.training_day,{day:row.training_day,name:row.day_name,exercises:[]});if(row.code)days.get(row.training_day).exercises.push({code:row.code,name:row.exercise_name,muscle:row.muscle,image:row.image_url,description:row.description,levels:{Basico:row.sets_reps_basic,Avanzado:row.sets_reps_advanced,Experto:row.sets_reps_expert}});}
-  return {id:plan.plan_id,name:plan.name,description:plan.description,isStandard:Boolean(plan.is_standard),days:[...days.values()]};
+  return {id:plan.plan_id,name:plan.name,description:plan.description,isStandard:Boolean(plan.is_standard),targetGender:plan.target_gender||null,days:[...days.values()]};
 }
 app.get('/api/admin/routine-plans', requireAuth, requireAdmin, (_req,res)=>{
-  const plans=db.prepare(`SELECT p.plan_id,p.name,p.description,p.is_standard,COUNT(DISTINCT d.plan_day_id) AS day_count,COUNT(pe.exercise_id) AS exercise_count
+  const plans=db.prepare(`SELECT p.plan_id,p.name,p.description,p.is_standard,p.target_gender,COUNT(DISTINCT d.plan_day_id) AS day_count,COUNT(pe.exercise_id) AS exercise_count
     FROM routine_plans p LEFT JOIN routine_plan_days d ON d.plan_id=p.plan_id LEFT JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id
     GROUP BY p.plan_id ORDER BY p.is_standard DESC,p.name COLLATE NOCASE`).all()
-    .map(p=>({id:p.plan_id,name:p.name,description:p.description,isStandard:Boolean(p.is_standard),dayCount:p.day_count,exerciseCount:p.exercise_count}));
+    .map(p=>({id:p.plan_id,name:p.name,description:p.description,isStandard:Boolean(p.is_standard),targetGender:p.target_gender||null,dayCount:p.day_count,exerciseCount:p.exercise_count}));
   res.json({plans});
 });
 app.get('/api/admin/routine-plans/:id', requireAuth, requireAdmin, (req,res)=>{
@@ -144,8 +144,10 @@ function saveRoutinePlan(req,res,next,isUpdate){
 app.post('/api/admin/users/:id/assign-routine-plan', requireAuth, requireAdmin, (req,res,next)=>{
   try{
     const userId=Number(req.params.id),plan=readRoutinePlan(Number(req.body?.planId));
-    if(!Number.isSafeInteger(userId)||!db.prepare(`SELECT 1 FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(userId))return res.status(404).json({error:'Usuario no encontrado.'});
+    const user=Number.isSafeInteger(userId)?db.prepare(`SELECT gender FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(userId):null;
+    if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
     if(!plan||!plan.days.length)return res.status(400).json({error:'La rutina no tiene días para asignar.'});
+    if(plan.isStandard&&plan.targetGender!==user.gender)return res.status(400).json({error:'Esta rutina predeterminada corresponde a otro sexo.'});
     db.exec('BEGIN IMMEDIATE');
     try{
       // Assigning a plan replaces the member's weekly schedule, not only matching days.
@@ -164,16 +166,16 @@ app.post('/api/admin/users/:id/assign-routine-plan', requireAuth, requireAdmin, 
 });
 app.post('/api/admin/users', requireAuth, requireAdmin, async (req,res,next)=>{
   try{
-    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), expiresOn=String(req.body?.expiresOn||oneMonthFromToday()).trim();
+    const document=String(req.body?.document||'').trim(), name=String(req.body?.name||'').trim(), password=String(req.body?.password||''), level=String(req.body?.level||'Basico'), gender=String(req.body?.gender||''), expiresOn=String(req.body?.expiresOn||oneMonthFromToday()).trim();
     const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
-    if(!norm||norm.length>32||!name||name.length>160||password.length<6||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, nivel, vencimiento futuro y una contraseña inicial de al menos 6 caracteres.'});
+    if(!norm||norm.length>32||!name||name.length>160||password.length<6||password.length>200||!['Basico','Avanzado','Experto'].includes(level)||!['Hombre','Mujer'].includes(gender)||!isValidDate(expiresOn)||expiresOn<new Date().toISOString().slice(0,10))return res.status(400).json({error:'Completa nombre, documento, sexo, nivel, vencimiento futuro y una contraseña inicial de al menos 6 caracteres.'});
     const hash=await bcrypt.hash(password,12);
     db.exec('BEGIN IMMEDIATE');
     let exercisesAssigned=0;
     try {
-      const inserted=db.prepare(`INSERT INTO app_users(document_id,document_norm,full_name,password_hash,difficulty_level,role,expires_on) VALUES(?,?,?,?,?,'member',?)`).run(document,norm,name,hash,level,expiresOn);
+      const inserted=db.prepare(`INSERT INTO app_users(document_id,document_norm,full_name,password_hash,difficulty_level,role,expires_on,gender) VALUES(?,?,?,?,?,'member',?,?)`).run(document,norm,name,hash,level,expiresOn,gender);
       const userId=inserted.lastInsertRowid;
-      const standard=db.prepare('SELECT plan_id FROM routine_plans WHERE is_standard=1').get();
+      const standard=db.prepare('SELECT plan_id FROM routine_plans WHERE is_standard=1 AND target_gender=?').get(gender);
       const planDays=standard?db.prepare('SELECT plan_day_id,training_day,name FROM routine_plan_days WHERE plan_id=? ORDER BY training_day').all(standard.plan_id):[];
       const planExercises=standard?db.prepare(`SELECT e.exercise_id FROM routine_plan_exercises pe JOIN exercises e ON e.exercise_id=pe.exercise_id WHERE pe.plan_day_id=? AND e.is_active=1 ORDER BY pe.position`):null;
       const addRoutine=db.prepare('INSERT INTO member_routines(user_id,routine_name,training_day) VALUES(?,?,?)');
@@ -192,32 +194,34 @@ app.get('/api/admin/users/search', requireAuth, requireAdmin, (req, res) => {
   const raw=String(req.query.query??req.query.document??'').trim();
   if(!raw)return res.status(400).json({error:'Escribe un nombre, usuario o documento para buscar.'});
   const text=searchText(raw),compact=searchCompact(raw);
-  const users=db.prepare(`SELECT user_id,document_id,username_norm,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
+  const users=db.prepare(`SELECT user_id,document_id,username_norm,full_name,difficulty_level,expires_on,gender FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
     .filter(x=>searchText(x.full_name).includes(text)||searchCompact(x.document_id).includes(compact)||(x.username_norm||'').toLowerCase().includes(compact))
     .slice(0,20)
-    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on}));
+    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,gender:x.gender||null}));
   res.json({users});
 });
 app.get('/api/admin/users', requireAuth, requireAdmin, (_req,res)=>{
-  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
-    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on}));
+  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on,gender FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
+    .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,gender:x.gender||null}));
   res.json({users});
 });
 app.get('/api/admin/users/:id', requireAuth, requireAdmin, (req,res)=>{
-  const x=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on,created_at FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(Number(req.params.id));
+  const x=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on,gender,created_at FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(Number(req.params.id));
   if(!x)return res.status(404).json({error:'Usuario no encontrado.'});
-  res.json({user:{id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,createdAt:x.created_at}});
+  res.json({user:{id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on,gender:x.gender||null,createdAt:x.created_at}});
 });
 app.put('/api/admin/users/:id', requireAuth, requireAdmin, async (req,res,next)=>{
   try{
-    const id=Number(req.params.id),document=String(req.body?.document||'').trim(),name=String(req.body?.name||'').trim(),level=String(req.body?.level||''),expiresOn=String(req.body?.expiresOn||'').trim(),password=String(req.body?.password||'');
+    const id=Number(req.params.id),document=String(req.body?.document||'').trim(),name=String(req.body?.name||'').trim(),level=String(req.body?.level||''),expiresOn=String(req.body?.expiresOn||'').trim(),password=String(req.body?.password||''),gender=String(req.body?.gender||'');
     const norm=document.replace(/[^0-9a-z]/gi,'').toUpperCase();
     if(!Number.isSafeInteger(id)||!norm||norm.length>32||!name||name.length>160||!['Basico','Avanzado','Experto'].includes(level)||!isValidDate(expiresOn)||password&&(password.length<6||password.length>200))return res.status(400).json({error:'Revisa nombre, documento, nivel, vencimiento o contraseña (mínimo 6 caracteres si vas a cambiarla).'});
-    const user=db.prepare(`SELECT user_id FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(id);if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
+    const user=db.prepare(`SELECT user_id,gender FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(id);if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
+    if(user.gender&&gender&&gender!==user.gender)return res.status(400).json({error:'El sexo no se puede cambiar una vez asignado.'});
+    const assignedGender=user.gender||gender;if(!['Hombre','Mujer'].includes(assignedGender))return res.status(400).json({error:'Selecciona Hombre o Mujer para completar la ficha del usuario.'});
     const conflict=db.prepare(`SELECT user_id FROM app_users WHERE user_id<>? AND (document_norm=? OR username_norm=?) LIMIT 1`).get(id,norm,norm);if(conflict)return res.status(409).json({error:'Ese documento ya está asociado a otra cuenta.'});
-    if(password){const hash=await bcrypt.hash(password,12);db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=?,password_hash=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,hash,id);}
-    else db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,id);
-    res.json({ok:true,user:{id,document,name,level,expiresOn}});
+    if(password){const hash=await bcrypt.hash(password,12);db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=?,gender=?,password_hash=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,assignedGender,hash,id);}
+    else db.prepare(`UPDATE app_users SET document_id=?,document_norm=?,full_name=?,difficulty_level=?,expires_on=?,gender=? WHERE user_id=?`).run(document,norm,name,level,expiresOn,assignedGender,id);
+    res.json({ok:true,user:{id,document,name,level,expiresOn,gender:assignedGender}});
   }catch(e){next(e);}
 });
 app.get('/api/admin/users/:id/routines', requireAuth, requireAdmin, (req,res)=>{

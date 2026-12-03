@@ -20,6 +20,7 @@ export function initDatabase() {
       role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('member','admin')),
       is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
       expires_on TEXT,
+      gender TEXT CHECK(gender IS NULL OR gender IN ('Hombre','Mujer')),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS exercises (
@@ -87,10 +88,10 @@ export function initDatabase() {
       name TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT '',
       is_standard INTEGER NOT NULL DEFAULT 0 CHECK(is_standard IN (0,1)),
+      target_gender TEXT CHECK(target_gender IS NULL OR target_gender IN ('Hombre','Mujer')),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
-    CREATE UNIQUE INDEX IF NOT EXISTS routine_plans_standard_ix ON routine_plans(is_standard) WHERE is_standard=1;
     CREATE TABLE IF NOT EXISTS routine_plan_days (
       plan_day_id INTEGER PRIMARY KEY AUTOINCREMENT,
       plan_id INTEGER NOT NULL REFERENCES routine_plans(plan_id) ON DELETE CASCADE,
@@ -111,10 +112,15 @@ export function initDatabase() {
   `);
   const userColumns = db.prepare('PRAGMA table_info(app_users)').all().map(column => column.name);
   if (!userColumns.includes('expires_on')) db.exec('ALTER TABLE app_users ADD COLUMN expires_on TEXT');
+  if (!userColumns.includes('gender')) db.exec("ALTER TABLE app_users ADD COLUMN gender TEXT CHECK(gender IS NULL OR gender IN ('Hombre','Mujer'))");
   const exerciseColumns = db.prepare('PRAGMA table_info(exercises)').all().map(column => column.name);
   if (!exerciseColumns.includes('is_predefined')) db.exec('ALTER TABLE exercises ADD COLUMN is_predefined INTEGER NOT NULL DEFAULT 0 CHECK(is_predefined IN (0,1))');
   const planColumns = db.prepare('PRAGMA table_info(routine_plans)').all().map(column => column.name);
   if (!planColumns.includes('description')) db.exec("ALTER TABLE routine_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+  if (!planColumns.includes('target_gender')) db.exec("ALTER TABLE routine_plans ADD COLUMN target_gender TEXT CHECK(target_gender IS NULL OR target_gender IN ('Hombre','Mujer'))");
+  db.exec('DROP INDEX IF EXISTS routine_plans_standard_ix');
+  db.prepare("UPDATE routine_plans SET target_gender='Hombre',name='Predeterminada Hombre' WHERE is_standard=1 AND target_gender IS NULL").run();
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS routine_plans_standard_gender_ix ON routine_plans(target_gender) WHERE is_standard=1 AND target_gender IS NOT NULL");
   const completionColumns = db.prepare('PRAGMA table_info(exercise_completions)').all().map(column => column.name);
   for (const [name,type] of [['routine_name_snapshot','TEXT'],['exercise_code_snapshot','TEXT'],['exercise_name_snapshot','TEXT'],['muscle_snapshot','TEXT']]) {
     if (!completionColumns.includes(name)) db.exec(`ALTER TABLE exercise_completions ADD COLUMN ${name} ${type}`);
@@ -135,9 +141,9 @@ export function initDatabase() {
     const templateId = getTemplate.get(day).template_id;
     muscles.forEach((muscle,index)=>addMuscle.run(templateId,muscle,index+1));
   }
-  // Bootstrap the editable standard plan once, preserving the established weekly schedule.
-  if (!db.prepare('SELECT 1 FROM routine_plans WHERE is_standard=1').get()) {
-    const standardPlan=db.prepare('INSERT INTO routine_plans(name,is_standard) VALUES(?,1)').run('Rutina estándar');
+  // Create a separate editable default plan per gender, carrying forward the existing plan.
+  if (!db.prepare("SELECT 1 FROM routine_plans WHERE is_standard=1 AND target_gender='Hombre'").get()) {
+    const standardPlan=db.prepare("INSERT INTO routine_plans(name,is_standard,target_gender) VALUES(?,1,'Hombre')").run('Predeterminada Hombre');
     const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
     const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) VALUES(?,?,?)');
     const firstExercise=db.prepare('SELECT exercise_id FROM exercises WHERE is_active=1 AND muscle=? ORDER BY CAST(code AS INTEGER),code LIMIT 1');
@@ -148,6 +154,18 @@ export function initDatabase() {
         const exercise=firstExercise.get(muscle);
         if (exercise) addExercise.run(planDay.lastInsertRowid,exercise.exercise_id,++position);
       }
+    }
+  }
+  if (!db.prepare("SELECT 1 FROM routine_plans WHERE is_standard=1 AND target_gender='Mujer'").get()) {
+    const source=db.prepare("SELECT plan_id FROM routine_plans WHERE is_standard=1 AND target_gender='Hombre'").get();
+    const planId=db.prepare("INSERT INTO routine_plans(name,is_standard,target_gender) VALUES(?,1,'Mujer')").run('Predeterminada Mujer').lastInsertRowid;
+    const days=db.prepare('SELECT training_day,name FROM routine_plan_days WHERE plan_id=? ORDER BY training_day').all(source.plan_id);
+    const exercises=db.prepare('SELECT e.code,pe.position FROM routine_plan_days d JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id JOIN exercises e ON e.exercise_id=pe.exercise_id WHERE d.plan_id=? AND d.training_day=? ORDER BY pe.position');
+    const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
+    const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) SELECT ?,exercise_id,? FROM exercises WHERE code=? AND is_active=1');
+    for (const day of days) {
+      const dayId=addDay.run(planId,day.training_day,day.name).lastInsertRowid;
+      for (const exercise of exercises.all(source.plan_id,day.training_day)) addExercise.run(dayId,exercise.position,exercise.code);
     }
   }
 }
