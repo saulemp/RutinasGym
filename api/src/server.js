@@ -30,6 +30,12 @@ function oneMonthFromToday() {
   next.setUTCDate(Math.min(day,lastDay));
   return next.toISOString().slice(0,10);
 }
+function searchText(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+function searchCompact(value) {
+  return searchText(value).replace(/[^a-z0-9]/g, '');
+}
 app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
   try {
     const identifier = String(req.body?.login ?? req.body?.document ?? '').trim();
@@ -183,10 +189,12 @@ app.post('/api/admin/users', requireAuth, requireAdmin, async (req,res,next)=>{
   }catch(e){if(String(e.message).includes('UNIQUE'))return res.status(409).json({error:'Ya existe una cuenta con ese documento.'});next(e);}
 });
 app.get('/api/admin/users/search', requireAuth, requireAdmin, (req, res) => {
-  const raw=String(req.query.document||'').trim();
-  if(!raw)return res.status(400).json({error:'Ingresa el documento para buscar.'});
-  const norm=raw.replace(/[^0-9a-z]/gi,'').toUpperCase();
-  const users=db.prepare(`SELECT user_id,document_id,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' AND document_norm LIKE ? ORDER BY full_name COLLATE NOCASE LIMIT 20`).all(`%${norm}%`)
+  const raw=String(req.query.query??req.query.document??'').trim();
+  if(!raw)return res.status(400).json({error:'Escribe un nombre, usuario o documento para buscar.'});
+  const text=searchText(raw),compact=searchCompact(raw);
+  const users=db.prepare(`SELECT user_id,document_id,username_norm,full_name,difficulty_level,expires_on FROM app_users WHERE is_active=1 AND role='member' ORDER BY full_name COLLATE NOCASE`).all()
+    .filter(x=>searchText(x.full_name).includes(text)||searchCompact(x.document_id).includes(compact)||(x.username_norm||'').toLowerCase().includes(compact))
+    .slice(0,20)
     .map(x=>({id:x.user_id,document:x.document_id,name:x.full_name,level:x.difficulty_level,expiresOn:x.expires_on}));
   res.json({users});
 });
