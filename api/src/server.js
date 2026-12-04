@@ -171,7 +171,6 @@ app.post('/api/admin/users/:id/assign-routine-plan', requireAuth, requireAdmin, 
     const user=Number.isSafeInteger(userId)?db.prepare(`SELECT gender FROM app_users WHERE user_id=? AND is_active=1 AND role='member'`).get(userId):null;
     if(!user)return res.status(404).json({error:'Usuario no encontrado.'});
     if(!plan||!plan.days.length)return res.status(400).json({error:'La rutina no tiene días para asignar.'});
-    if(plan.isStandard&&plan.targetGender!==user.gender)return res.status(400).json({error:'Esta rutina predeterminada corresponde a otro sexo.'});
     db.exec('BEGIN IMMEDIATE');
     try{
       // Assigning a plan replaces the member's weekly schedule, not only matching days.
