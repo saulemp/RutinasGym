@@ -242,7 +242,7 @@
   {
     "code": "44",
     "name": "Extensión de muñecas con mancuernas",
-    "image": "https://i.postimg.cc/3dD7YXyT/PF-044.gif",
+    "image": "https://i.postimg.cc/zXxfwp8V/PF-044.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -252,7 +252,7 @@
   {
     "code": "45",
     "name": "Caminata del granjero con mancuernas",
-    "image": "https://i.postimg.cc/zVR58CLq/PF-045.gif",
+    "image": "https://i.postimg.cc/Hs6L03d8/PF-045.gif",
     "setsRepsBasic": "2 x 20-30 s",
     "setsRepsAdvanced": "3 x 25-40 s",
     "setsRepsExpert": "3 x 30-45 s",
@@ -262,7 +262,7 @@
   {
     "code": "46",
     "name": "Enrollamiento con rodillo de muñecas",
-    "image": "https://i.postimg.cc/mtFRBYcB/PF-046.gif",
+    "image": "https://i.postimg.cc/ZKwqPj4B/PF-046.gif",
     "setsRepsBasic": "2 x 1 ciclo",
     "setsRepsAdvanced": "3 x 1 ciclo",
     "setsRepsExpert": "3 x 1-2 ciclos",
@@ -352,7 +352,7 @@
   {
     "code": "66",
     "name": "Aperturas Inversas en Pec Deck",
-    "image": "https://i.postimg.cc/dLTvw27q/PF-066.gif",
+    "image": "https://i.postimg.cc/Kv0Y7Qxg/PF-066.gif",
     "setsRepsBasic": "4 x 12-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -401,12 +401,12 @@
   },
   {
     "code": "81",
-    "name": "Estocadas",
+    "name": "Estocada estática sin carga",
     "image": "https://i.postimg.cc/JhGjfDSv/Estocada.gif",
     "setsRepsBasic": "3 x 12-15 (cada pierna)",
     "setsRepsAdvanced": "3 x 12-15 por pierna",
     "setsRepsExpert": "3 x 10-15 por pierna",
-    "description": "Da un paso largo hacia adelante con una pierna y baja la rodilla trasera hacia el suelo. Luego, levántate y cambia de pierna. Con o sin peso.",
+    "description": "Colócate con un pie delante del otro. Sin mover los pies, flexiona ambas rodillas para bajar el cuerpo con el torso erguido. Vuelve a subir con control y cambia de pierna al terminar la serie.",
     "muscle": "PIcuadriceps"
   },
   {
@@ -421,12 +421,12 @@
   },
   {
     "code": "83",
-    "name": "Zancadas",
+    "name": "Zancada hacia delante con mancuernas",
     "image": "https://i.postimg.cc/fy2zQLGq/Zancadas-con-mancuerna.gif",
     "setsRepsBasic": "3 x 12-15 (cada pierna)",
     "setsRepsAdvanced": "3 x 12-15 por pierna",
     "setsRepsExpert": "3 x 10-15 por pierna",
-    "description": "Da un paso largo hacia adelante con una pierna y baja la rodilla trasera hacia el suelo. Luego, levántate y cambia de pierna. Con o sin peso.",
+    "description": "De pie, sostén una mancuerna a cada lado. Da un paso hacia delante y flexiona ambas rodillas sin inclinar el tronco. Empuja con el pie delantero para volver a la posición inicial y alterna las piernas.",
     "muscle": "PIcuadriceps"
   },
   {
@@ -642,7 +642,7 @@
   {
     "code": "126",
     "name": "Elevación de talones en máquina Smith con barra detrás",
-    "image": "https://i.postimg.cc/6yGwtr7W/PF-126.gif",
+    "image": "https://i.postimg.cc/Nfd08bBH/PF-126.gif",
     "setsRepsBasic": "4 x 12-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -651,92 +651,32 @@
   },
   {
     "code": "127",
-    "name": "Flexión Dorsal en Máquina de Gemelos",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 12-15",
-    "setsRepsExpert": "3 x 12-18",
-    "description": "Pendiente de validar la variante en esa máquina. La flexión dorsal consiste en elevar el antepié hacia la tibia; no utilices una máquina de gemelos para este gesto si no está diseñada para ello.",
+    "name": "Elevación unilateral de talón en polea baja",
+    "image": "https://i.postimg.cc/tgWkVsWn/PF-128.gif",
+    "setsRepsBasic": "2 x 10-12 por lado",
+    "setsRepsAdvanced": "3 x 10-15 por lado",
+    "setsRepsExpert": "3 x 12-15 por lado",
+    "description": "Apoya el antepié de la pierna de trabajo sobre un escalón firme, con el talón libre. Sujeta la empuñadura de la polea baja y estabilízate con la mano libre. Eleva el talón con control, baja lentamente y repite con la otra pierna.",
     "muscle": "PIGemelos"
   },
   {
     "code": "128",
-    "name": "Caminata en Punta de Pie con Polea Baja",
-    "image": null,
-    "setsRepsBasic": "4 x 20 pasos",
-    "setsRepsAdvanced": "3 x 20-25 pasos",
-    "setsRepsExpert": "3 x 25-30 pasos",
-    "description": "Pendiente de validar la variante con polea baja. Caminar de puntas trabaja principalmente los gemelos, no el tibial anterior. No conectes la polea a los pies para caminar sin una configuración validada.",
+    "name": "Elevación de talones en máquina hack",
+    "image": "https://i.postimg.cc/CKk7fRkf/PF-130.gif",
+    "setsRepsBasic": "4 x 10-12",
+    "setsRepsAdvanced": "3 x 10-12",
+    "setsRepsExpert": "3-4 x 8-12",
+    "description": "Ajusta los topes de la máquina y apoya los antepiés de forma estable en la plataforma, con los talones libres. Mantén las rodillas ligeramente flexionadas y estables. Eleva los talones y desciende con control, moviendo solo los tobillos. No realices una sentadilla.",
     "muscle": "PIGemelos"
   },
   {
     "code": "129",
-    "name": "Elevación de Talones en Máquina de Prensa Inversa",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 10-12",
-    "setsRepsExpert": "3-4 x 8-12",
-    "description": "Pendiente de validar el ejercicio y la configuración de la prensa indicada. No realices la variante sobre la base de la descripción anterior.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "130",
-    "name": "Sentadilla Hack con Elevación de Talones",
-    "image": null,
-    "setsRepsBasic": "4 x 10-12",
-    "setsRepsAdvanced": "3 x 10-12",
-    "setsRepsExpert": "3-4 x 8-12",
-    "description": "Pendiente de validar la variante combinada. La elevación de talones trabaja principalmente los gemelos. El video de referencia muestra solo la elevación en máquina hack, sin sentadilla.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "131",
-    "name": "Flexión Dorsal en Máquina Smith",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 12-15",
-    "setsRepsExpert": "3 x 12-18",
-    "description": "Pendiente de validar una variante segura en máquina Smith. No apoyes la barra sobre el empeine. Para el tibial anterior, consulta la flexión dorsal sin carga del código 340.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "132",
     "name": "Elevaciones de Talones en Máquina de Prensa de Piernas",
-    "image": "https://i.postimg.cc/PP8hTWLr/PF-132.gif",
+    "image": "https://i.postimg.cc/pXsdQkR8/PF-132.gif",
     "setsRepsBasic": "4 x 10-12",
     "setsRepsAdvanced": "3 x 10-12",
     "setsRepsExpert": "3-4 x 8-12",
     "description": "Coloca el antepié sobre la plataforma de la prensa y deja los talones libres. Mantén las rodillas ligeramente flexionadas y estables. Empuja con el antepié moviendo solo los tobillos y vuelve con control. El movimiento trabaja los gemelos; no es una prensa de piernas.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "133",
-    "name": "Flexión Dorsal con Cable en Polea Baja",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 12-15",
-    "setsRepsExpert": "3 x 12-18",
-    "description": "Con el talón apoyado y la pierna estable, acerca el antepié hacia la tibia y regresa con control. Utiliza solo un accesorio diseñado para sujetar el pie. El movimiento trabaja principalmente el tibial anterior.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "134",
-    "name": "Caminata en Talones con Peso",
-    "image": null,
-    "setsRepsBasic": "4 x 20 pasos",
-    "setsRepsAdvanced": "3 x 20-25 pasos",
-    "setsRepsExpert": "3 x 25-30 pasos",
-    "description": "Con los talones en el suelo, eleva las puntas de los pies y da pasos cortos y controlados. Practica primero sin carga y en una superficie despejada. No utilices una máquina Smith para caminar.",
-    "muscle": "PIGemelos"
-  },
-  {
-    "code": "135",
-    "name": "Flexión de Pie Inversa en Máquina de Pierna Sentada",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 12-15",
-    "setsRepsExpert": "3 x 12-18",
-    "description": "Pendiente de validar la variante. La máquina de curl de piernas no está demostrada como soporte para este ejercicio; utiliza una variante de flexión dorsal validada.",
     "muscle": "PIGemelos"
   },
   {
@@ -900,6 +840,56 @@
     "muscle": "PIgluteos"
   },
   {
+    "code": "176",
+    "name": "Bisagra de cadera con cuerda en polea baja (pull-through)",
+    "image": "https://i.postimg.cc/tR8hFhtx/PF-176.gif",
+    "setsRepsBasic": "2 x 8-10",
+    "setsRepsAdvanced": "3 x 10-12",
+    "setsRepsExpert": "3 x 12-15",
+    "description": "Colócate de espaldas a la polea baja y sujeta la cuerda entre las piernas. Lleva la cadera hacia atrás con las rodillas ligeramente flexionadas y la espalda neutra. Endereza la cadera sin arquear la zona lumbar y vuelve con control.",
+    "muscle": "PIgluteos"
+  },
+  {
+    "code": "177",
+    "name": "Hip thrust a una pierna sin carga",
+    "image": "https://i.postimg.cc/h4N9V9bL/PF-177.gif",
+    "setsRepsBasic": "2 x 6-8 por lado",
+    "setsRepsAdvanced": "3 x 8-10 por lado",
+    "setsRepsExpert": "3 x 10-12 por lado",
+    "description": "Apoya la parte alta de la espalda en un banco firme y un pie en el suelo. Mantén la otra pierna elevada y sube la cadera sin girar la pelvis ni arquear la espalda. Baja despacio y cambia de lado.",
+    "muscle": "PIgluteos"
+  },
+  {
+    "code": "178",
+    "name": "Subida lateral a un escalón",
+    "image": "https://i.postimg.cc/RC2cwcQw/PF-178.gif",
+    "setsRepsBasic": "2 x 6-8 por lado",
+    "setsRepsAdvanced": "3 x 8-10 por lado",
+    "setsRepsExpert": "3 x 10-12 por lado",
+    "description": "Colócate de lado junto a una plataforma baja y firme. Apoya el pie más cercano por completo y sube empujando con esa pierna, sin impulsarte con el pie del suelo. Baja con control y cambia de lado.",
+    "muscle": "PIgluteos"
+  },
+  {
+    "code": "179",
+    "name": "Abducción de cadera de pie en polea baja",
+    "image": "https://i.postimg.cc/y62F0FXh/PF-179.gif",
+    "setsRepsBasic": "2 x 10-12 por lado",
+    "setsRepsAdvanced": "3 x 12-15 por lado",
+    "setsRepsExpert": "3 x 12-18 por lado",
+    "description": "Colócate de lado junto a la polea, con la tobillera en la pierna más alejada. Sujétate a un apoyo estable y separa esa pierna sin girar la pelvis ni inclinar el tronco. Regresa despacio y cambia de lado.",
+    "muscle": "PIgluteos"
+  },
+  {
+    "code": "180",
+    "name": "Apertura de rodillas de lado con banda (clamshell)",
+    "image": "https://i.postimg.cc/v8CW5WLt/PF-180.gif",
+    "setsRepsBasic": "2 x 10-12 por lado",
+    "setsRepsAdvanced": "3 x 12-15 por lado",
+    "setsRepsExpert": "3 x 15-18 por lado",
+    "description": "Acuéstate de lado con las rodillas flexionadas y la banda justo por encima de ellas. Mantén los pies juntos y eleva la rodilla superior sin girar la pelvis hacia atrás. Baja con control y cambia de lado.",
+    "muscle": "PIgluteos"
+  },
+  {
     "code": "190",
     "name": "Jalón al Pecho",
     "image": "https://i.postimg.cc/nrhLs8Qd/Jalon-al-Pecho.gif",
@@ -1040,9 +1030,49 @@
     "muscle": "ESdorsales"
   },
   {
+    "code": "204",
+    "name": "Jalón unilateral sentado en polea alta",
+    "image": "https://i.postimg.cc/Vs2jXjBF/PF-204.gif",
+    "setsRepsBasic": "2 x 8-10 por lado",
+    "setsRepsAdvanced": "3 x 10-12 por lado",
+    "setsRepsExpert": "3 x 10-15 por lado",
+    "description": "Siéntate frente a la polea alta y sujeta una empuñadura con una mano. Lleva el codo hacia el costado del torso sin inclinarte ni girar. Extiende el brazo lentamente y cambia de lado.",
+    "muscle": "ESdorsales"
+  },
+  {
+    "code": "205",
+    "name": "Remo a una mano con mancuerna y apoyo en banco",
+    "image": "https://i.postimg.cc/v8CW5WLh/PF-205.gif",
+    "setsRepsBasic": "2 x 8-10 por lado",
+    "setsRepsAdvanced": "3 x 8-12 por lado",
+    "setsRepsExpert": "3-4 x 8-12 por lado",
+    "description": "Apoya una mano y la rodilla del mismo lado en un banco firme. Con el pie contrario en el suelo y la espalda neutra, lleva la mancuerna hacia el costado sin girar el tronco. Baja con control y cambia de lado.",
+    "muscle": "ESdorsales"
+  },
+  {
+    "code": "206",
+    "name": "Pullover con mancuerna en banco plano",
+    "image": "https://i.postimg.cc/nVNvqvYd/PF-206.gif",
+    "setsRepsBasic": "2 x 8-10",
+    "setsRepsAdvanced": "3 x 10-12",
+    "setsRepsExpert": "3 x 10-15",
+    "description": "Apoya la parte alta de la espalda en un banco firme y mantén los pies en el suelo. Sostén una mancuerna con ambas manos sobre el pecho, con los codos ligeramente flexionados. Bájala detrás de la cabeza hasta un punto cómodo y vuelve sin arquear la espalda.",
+    "muscle": "ESdorsales"
+  },
+  {
+    "code": "207",
+    "name": "Dominada asistida en máquina",
+    "image": "https://i.postimg.cc/gc1v3vqB/PF-207.gif",
+    "setsRepsBasic": "2 x 5-8",
+    "setsRepsAdvanced": "3 x 6-10",
+    "setsRepsExpert": "3 x 8-12",
+    "description": "Ajusta una asistencia que permita subir sin balancearte. Sujeta las empuñaduras y colócate sobre la plataforma según el diseño de la máquina. Lleva los codos hacia abajo para elevar el cuerpo y desciende con control.",
+    "muscle": "ESdorsales"
+  },
+  {
     "code": "218",
     "name": "Encogimiento de hombros con mancuernas",
-    "image": "https://i.postimg.cc/ykSBsmJ6/PF-218.gif",
+    "image": "https://i.postimg.cc/ZKwqPj4N/PF-218.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1052,7 +1082,7 @@
   {
     "code": "219",
     "name": "Encogimientos en Máquina Smith",
-    "image": "https://i.postimg.cc/56F1bBHt/PF-219.gif",
+    "image": "https://i.postimg.cc/5Nst5pb8/PF-219.gif",
     "setsRepsBasic": "4 x 12-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1062,7 +1092,7 @@
   {
     "code": "220",
     "name": "Remo al Mentón en Polea Baja",
-    "image": "https://i.postimg.cc/JGBmMNy0/PF-220.gif",
+    "image": "https://i.postimg.cc/PrSqbKTW/PF-220.gif",
     "setsRepsBasic": "4 x 10-12",
     "setsRepsAdvanced": "3 x 10-12",
     "setsRepsExpert": "3-4 x 8-12",
@@ -1072,7 +1102,7 @@
   {
     "code": "221",
     "name": "Remo sentado en máquina de palancas",
-    "image": "https://i.postimg.cc/ZCyZ489C/PF-221.gif",
+    "image": "https://i.postimg.cc/PrSqbKTz/PF-221.gif",
     "setsRepsBasic": "4 x 10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1082,7 +1112,7 @@
   {
     "code": "222",
     "name": "Remo Alto en Máquina Smith",
-    "image": "https://i.postimg.cc/KRgFxPK4/PF-222.gif",
+    "image": "https://i.postimg.cc/J4ph3KM3/PF-222.gif",
     "setsRepsBasic": "4 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1091,18 +1121,18 @@
   },
   {
     "code": "223",
-    "name": "Encogimientos con Polea Alta",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 10-12",
-    "setsRepsExpert": "3-4 x 8-12",
-    "description": "Sujeta la barra recta en la polea alta y encoge los hombros hacia las orejas, manteniendo el control al bajar.",
+    "name": "Encogimientos con barra hexagonal",
+    "image": "https://i.postimg.cc/pLGpxvTh/PF-223.gif",
+    "setsRepsBasic": "2 x 10-12",
+    "setsRepsAdvanced": "3 x 10-15",
+    "setsRepsExpert": "3 x 8-12",
+    "description": "De pie dentro de la barra hexagonal, sujeta las asas a ambos lados del cuerpo. Mantén los brazos extendidos y eleva los hombros hacia las orejas sin girarlos. Baja lentamente y evita balancear el tronco.",
     "muscle": "EStrapecios"
   },
   {
     "code": "224",
     "name": "Face Pull en Polea Alta",
-    "image": "https://i.postimg.cc/3dD7YXyk/PF-224.gif",
+    "image": "https://i.postimg.cc/m2mr3VBy/PF-224.gif",
     "setsRepsBasic": "4 x 12-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1111,18 +1141,18 @@
   },
   {
     "code": "225",
-    "name": "Encogimientos en Máquina de Prensa",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
+    "name": "Elevaciones en Y con mancuernas en banco inclinado",
+    "image": "https://i.postimg.cc/W1WhjV3J/PF-225.gif",
+    "setsRepsBasic": "2 x 8-10",
     "setsRepsAdvanced": "3 x 10-12",
-    "setsRepsExpert": "3-4 x 8-12",
-    "description": "Pendiente de validar el ejercicio. No utilices la prensa de piernas para hacer encogimientos de hombros. Como alternativa, consulta el código 219, encogimientos en máquina Smith.",
+    "setsRepsExpert": "3 x 12-15",
+    "description": "Apoya el pecho en un banco inclinado y sujeta mancuernas ligeras. Eleva los brazos en diagonal hasta formar una Y, con los pulgares hacia arriba y los codos ligeramente flexionados. Mantén el cuello alineado, evita encoger los hombros y baja con control.",
     "muscle": "EStrapecios"
   },
   {
     "code": "226",
     "name": "Remo inclinado en máquina Smith con codos abiertos",
-    "image": "https://i.postimg.cc/HV7HdwJy/PF-226.gif",
+    "image": "https://i.postimg.cc/L6xskv2N/PF-226.gif",
     "setsRepsBasic": "4 x 10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1131,18 +1161,18 @@
   },
   {
     "code": "227",
-    "name": "Encogimientos en Prensa de Piernas",
-    "image": null,
-    "setsRepsBasic": "4 x 12-15",
-    "setsRepsAdvanced": "3 x 10-12",
-    "setsRepsExpert": "3-4 x 8-12",
-    "description": "Pendiente de validar el ejercicio. No coloques una barra sobre los muslos en la prensa para hacer encogimientos. Como alternativa, consulta el código 219, encogimientos en máquina Smith.",
+    "name": "Dominada escapular con brazos extendidos",
+    "image": "https://i.postimg.cc/L8CnRSXL/PF-227.gif",
+    "setsRepsBasic": "2 x 4-6",
+    "setsRepsAdvanced": "3 x 6-8",
+    "setsRepsExpert": "3 x 8-12",
+    "description": "Cuélgate de una barra fija con las manos aproximadamente al ancho de los hombros. Sin flexionar los codos, aleja los hombros de las orejas para elevar el cuerpo unos centímetros. Regresa lentamente y evita balancearte.",
     "muscle": "EStrapecios"
   },
   {
     "code": "228",
     "name": "Encogimientos con Polea Baja",
-    "image": "https://i.postimg.cc/cr8Z0RK3/PF-228.gif",
+    "image": "https://i.postimg.cc/YqdSN8Md/PF-228.gif",
     "setsRepsBasic": "4 x 12-15",
     "setsRepsAdvanced": "3 x 10-12",
     "setsRepsExpert": "3-4 x 8-12",
@@ -1152,7 +1182,7 @@
   {
     "code": "239",
     "name": "Remo sentado en máquina de palancas",
-    "image": "https://i.postimg.cc/ZCyZ489C/PF-221.gif",
+    "image": "https://i.postimg.cc/PrSqbKTz/PF-221.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1162,7 +1192,7 @@
   {
     "code": "240",
     "name": "Remo en máquina con barra T",
-    "image": "https://i.postimg.cc/nCQZp4sB/PF-240.gif",
+    "image": "https://i.postimg.cc/GhXpPzd7/PF-240.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1172,7 +1202,7 @@
   {
     "code": "241",
     "name": "Remo Sentado en Polea Baja",
-    "image": "https://i.postimg.cc/ZCyZ4896/PF-241.gif",
+    "image": "https://i.postimg.cc/X7svKx41/PF-241.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1182,7 +1212,7 @@
   {
     "code": "242",
     "name": "Remo en Máquina de Poleas",
-    "image": "https://i.postimg.cc/tsQbTsPJ/PF-242.gif",
+    "image": "https://i.postimg.cc/1343v63G/PF-242.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1192,7 +1222,7 @@
   {
     "code": "243",
     "name": "Face Pull en Polea Alta",
-    "image": "https://i.postimg.cc/3dD7YXyk/PF-224.gif",
+    "image": "https://i.postimg.cc/m2mr3VBy/PF-224.gif",
     "setsRepsBasic": "4x12-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1202,7 +1232,7 @@
   {
     "code": "244",
     "name": "Remo con Barra en Máquina Smith",
-    "image": "https://i.postimg.cc/75846575/PF-244.gif",
+    "image": "https://i.postimg.cc/sg1gTSg4/PF-244.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1212,7 +1242,7 @@
   {
     "code": "245",
     "name": "Remo invertido bajo barra fija",
-    "image": "https://i.postimg.cc/pmbvTm8h/PF-245.gif",
+    "image": "https://i.postimg.cc/Gm9mXYmQ/PF-245.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 6-10",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1220,19 +1250,9 @@
     "muscle": "ESromboides"
   },
   {
-    "code": "246",
-    "name": "Remo Inclinado en Máquina Smith",
-    "image": "https://i.postimg.cc/75846575/PF-244.gif",
-    "setsRepsBasic": "4x10-12",
-    "setsRepsAdvanced": "3 x 8-12",
-    "setsRepsExpert": "3-4 x 6-10",
-    "description": "Coloca la barra a la altura de las rodillas, inclina el torso y tira la barra hacia el abdomen, apretando los romboides.",
-    "muscle": "ESromboides"
-  },
-  {
     "code": "247",
     "name": "Remo en Máquina Sentado",
-    "image": "https://i.postimg.cc/dhPF1hdy/PF-247.gif",
+    "image": "https://i.postimg.cc/t474BP42/PF-247.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1242,7 +1262,7 @@
   {
     "code": "248",
     "name": "Jalón al Pecho con Agarre Cerrado",
-    "image": "https://i.postimg.cc/pmbvTm8j/PF-248.gif",
+    "image": "https://i.postimg.cc/jSCSMNSM/PF-248.gif",
     "setsRepsBasic": "4x10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1252,7 +1272,7 @@
   {
     "code": "260",
     "name": "Press de banca con barra",
-    "image": "https://i.postimg.cc/zyZNByWW/PF-260.gif",
+    "image": "https://i.postimg.cc/Hkjk65kS/PF-260.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1262,7 +1282,7 @@
   {
     "code": "261",
     "name": "Press inclinado con mancuernas",
-    "image": "https://i.postimg.cc/21RY61vn/PF-261.gif",
+    "image": "https://i.postimg.cc/6pTpMRpb/PF-261.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1272,7 +1292,7 @@
   {
     "code": "262",
     "name": "Press de pecho en máquina",
-    "image": "https://i.postimg.cc/qNVrRNn8/PF-262.gif",
+    "image": "https://i.postimg.cc/x1q16H1F/PF-262.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 8-12",
@@ -1282,7 +1302,7 @@
   {
     "code": "263",
     "name": "Press plano con mancuernas",
-    "image": "https://i.postimg.cc/v4FyB49r/PF-263.gif",
+    "image": "https://i.postimg.cc/T3h3tm34/PF-263.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 6-10",
@@ -1292,7 +1312,7 @@
   {
     "code": "264",
     "name": "Aperturas en máquina (pec deck)",
-    "image": "https://i.postimg.cc/Bj936jD5/PF-264.gif",
+    "image": "https://i.postimg.cc/3xWxtpxq/PF-264.gif",
     "setsRepsBasic": "2 x 10-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 10-15",
@@ -1302,7 +1322,7 @@
   {
     "code": "265",
     "name": "Aperturas de pie en polea",
-    "image": "https://i.postimg.cc/mPf4DPMy/PF-265.gif",
+    "image": "https://i.postimg.cc/y8W8L98t/PF-265.gif",
     "setsRepsBasic": "2 x 10-15",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 10-15",
@@ -1312,7 +1332,7 @@
   {
     "code": "266",
     "name": "Flexiones de brazos",
-    "image": "https://i.postimg.cc/w18zv1JV/PF-266.gif",
+    "image": "https://i.postimg.cc/8zszZWzq/PF-266.gif",
     "setsRepsBasic": "2 x 5-8",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3-4 x 8-15",
@@ -1322,7 +1342,7 @@
   {
     "code": "267",
     "name": "Flexiones con manos elevadas",
-    "image": "https://i.postimg.cc/9D52MDTJ/PF-267.gif",
+    "image": "https://i.postimg.cc/YCjCdgSK/PF-267.gif",
     "setsRepsBasic": "2 x 6-10",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3 x 12-15",
@@ -1332,7 +1352,7 @@
   {
     "code": "268",
     "name": "Aperturas planas con mancuernas",
-    "image": "https://i.postimg.cc/5XdJ0Xvp/PF-268.gif",
+    "image": "https://i.postimg.cc/XYXYsFvM/PF-268.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1342,7 +1362,7 @@
   {
     "code": "269",
     "name": "Press inclinado en máquina Smith",
-    "image": "https://i.postimg.cc/NKqtMKTN/PF-269.gif",
+    "image": "https://i.postimg.cc/W1t15r4P/PF-269.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3 x 6-10",
@@ -1362,7 +1382,7 @@
   {
     "code": "271",
     "name": "Aperturas inclinadas en polea",
-    "image": "https://i.postimg.cc/Bj936jDw/PF-271.gif",
+    "image": "https://i.postimg.cc/L8h8xfsR/PF-271.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1370,9 +1390,49 @@
     "muscle": "PEpecho"
   },
   {
+    "code": "272",
+    "name": "Press declinado con mancuernas",
+    "image": "https://i.postimg.cc/G36kvkJV/PF-272.gif",
+    "setsRepsBasic": "2 x 8-10",
+    "setsRepsAdvanced": "3 x 8-12",
+    "setsRepsExpert": "3-4 x 8-12",
+    "description": "Acuéstate en un banco declinado y asegura las piernas en los apoyos. Baja las mancuernas hacia los lados del pecho con los codos en diagonal. Empuja con control y pide ayuda para colocar o retirar las mancuernas si la necesitas.",
+    "muscle": "PEpecho"
+  },
+  {
+    "code": "273",
+    "name": "Cruce de poleas de abajo hacia arriba",
+    "image": "https://i.postimg.cc/dQg8G8mz/PF-273.gif",
+    "setsRepsBasic": "2 x 10-12",
+    "setsRepsAdvanced": "3 x 12-15",
+    "setsRepsExpert": "3 x 12-15",
+    "description": "Colócate entre dos poleas bajas, con un pie adelantado. Mantén los codos ligeramente flexionados y lleva las manos hacia delante y arriba hasta juntarlas frente a la parte alta del pecho. Regresa lentamente sin elevar los hombros.",
+    "muscle": "PEpecho"
+  },
+  {
+    "code": "274",
+    "name": "Press de pecho de pie en poleas",
+    "image": "https://i.postimg.cc/RC2cwcLr/PF-274.gif",
+    "setsRepsBasic": "2 x 8-10",
+    "setsRepsAdvanced": "3 x 10-12",
+    "setsRepsExpert": "3 x 10-15",
+    "description": "Colócate entre dos poleas con un pie adelantado y sujeta las empuñaduras a la altura del pecho. Empuja hacia delante sin mover el tronco y vuelve lentamente con los codos en diagonal.",
+    "muscle": "PEpecho"
+  },
+  {
+    "code": "275",
+    "name": "Flexiones con pies elevados",
+    "image": "https://i.postimg.cc/66FdCdfN/PF-275.gif",
+    "setsRepsBasic": "2 x 5-8",
+    "setsRepsAdvanced": "3 x 8-12",
+    "setsRepsExpert": "3 x 10-15",
+    "description": "Apoya los pies en un banco firme y las manos en el suelo. Mantén el cuerpo alineado, baja el pecho con los codos en diagonal y empuja sin hundir la cintura. Empieza con un apoyo bajo.",
+    "muscle": "PEpecho"
+  },
+  {
     "code": "280",
     "name": "Crunch en el suelo",
-    "image": "https://i.postimg.cc/0zRvQzmX/PF-280.gif",
+    "image": "https://i.postimg.cc/t474BPgb/PF-280.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 10-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1382,7 +1442,7 @@
   {
     "code": "281",
     "name": "Crunch inverso",
-    "image": "https://i.postimg.cc/w18zv1JG/PF-281.gif",
+    "image": "https://i.postimg.cc/Hkjk65Ld/PF-281.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 10-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1392,7 +1452,7 @@
   {
     "code": "282",
     "name": "Plancha frontal en antebrazos",
-    "image": "https://i.postimg.cc/gxFpJxR7/PF-282.gif",
+    "image": "https://i.postimg.cc/jSCSMNjR/PF-282.gif",
     "setsRepsBasic": "2 x 15-25 s",
     "setsRepsAdvanced": "3 x 25-40 s",
     "setsRepsExpert": "3 x 35-50 s",
@@ -1402,7 +1462,7 @@
   {
     "code": "283",
     "name": "Plancha lateral sobre la mano con rodillas flexionadas",
-    "image": "https://i.postimg.cc/7584657d/PF-283.gif",
+    "image": "https://i.postimg.cc/zG3GxWfz/PF-283.gif",
     "setsRepsBasic": "2 x 10-20 s por lado",
     "setsRepsAdvanced": "3 x 20-30 s por lado",
     "setsRepsExpert": "3 x 25-40 s por lado",
@@ -1412,7 +1472,7 @@
   {
     "code": "284",
     "name": "Dead bug alternado",
-    "image": "https://i.postimg.cc/4Y6ghXbP/PF-284.gif",
+    "image": "https://i.postimg.cc/L876wXJc/PF-284.gif",
     "setsRepsBasic": "2 x 6-8 por lado",
     "setsRepsAdvanced": "3 x 8-10 por lado",
     "setsRepsExpert": "3 x 10-12 por lado",
@@ -1422,7 +1482,7 @@
   {
     "code": "285",
     "name": "Press Pallof en polea",
-    "image": "https://i.postimg.cc/VJq8bzBR/PF-285.gif",
+    "image": "https://i.postimg.cc/YCVqZ9vJ/PF-285.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 10-15 por lado",
@@ -1432,7 +1492,7 @@
   {
     "code": "286",
     "name": "Crunch arrodillado en polea",
-    "image": "https://i.postimg.cc/w1Xps9cW/PF-286.gif",
+    "image": "https://i.postimg.cc/DwDyHZWK/PF-286.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 10-15",
     "setsRepsExpert": "3 x 10-15",
@@ -1442,7 +1502,7 @@
   {
     "code": "287",
     "name": "Plancha en antebrazos con rotación y elevación de brazo",
-    "image": "https://i.postimg.cc/PCWj8dz2/PF-287.gif",
+    "image": "https://i.postimg.cc/sg8DqXBd/PF-287.gif",
     "setsRepsBasic": "2 x 4-6 por lado",
     "setsRepsAdvanced": "3 x 6-8 por lado",
     "setsRepsExpert": "3 x 8-12 por lado",
@@ -1452,7 +1512,7 @@
   {
     "code": "288",
     "name": "Deslizamiento con rueda abdominal desde las rodillas",
-    "image": "https://i.postimg.cc/QFQ3Wjk4/PF-288.gif",
+    "image": "https://i.postimg.cc/VkTLp6S8/PF-288.gif",
     "setsRepsBasic": "2 x 4-6",
     "setsRepsAdvanced": "3 x 6-8",
     "setsRepsExpert": "3 x 8-10",
@@ -1472,7 +1532,7 @@
   {
     "code": "290",
     "name": "Crunch sentado en polea",
-    "image": "https://i.postimg.cc/zyCrRqSM/PF-290.gif",
+    "image": "https://i.postimg.cc/Z5gK2R9T/PF-290.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 10-15",
     "setsRepsExpert": "3 x 12-15",
@@ -1482,7 +1542,7 @@
   {
     "code": "291",
     "name": "Rotación de tronco de pie en polea",
-    "image": "https://i.postimg.cc/BjT01JcR/PF-291.gif",
+    "image": "https://i.postimg.cc/XYh7mJZN/PF-291.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1492,7 +1552,7 @@
   {
     "code": "300",
     "name": "Extensión lumbar en máquina",
-    "image": "https://i.postimg.cc/LJtpZmBr/PF-300.gif",
+    "image": "https://i.postimg.cc/3x6JVRyJ/PF-300.gif",
     "setsRepsBasic": "2 x 8-12",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3 x 6-10",
@@ -1512,7 +1572,7 @@
   {
     "code": "302",
     "name": "Extensión de espalda en el suelo (superman)",
-    "image": "https://i.postimg.cc/4Y6ghXQR/PF-302.gif",
+    "image": "https://i.postimg.cc/rwbF3mds/PF-302.gif",
     "setsRepsBasic": "2 x 6-8",
     "setsRepsAdvanced": "3 x 8-12",
     "setsRepsExpert": "3 x 10-15",
@@ -1522,7 +1582,7 @@
   {
     "code": "303",
     "name": "Extensión contralateral en cuadrupedia (bird dog)",
-    "image": "https://i.postimg.cc/nX4JQnGJ/PF-303.gif",
+    "image": "https://i.postimg.cc/13T52tgf/PF-303.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1530,9 +1590,39 @@
     "muscle": "ESlumbares"
   },
   {
+    "code": "304",
+    "name": "Extensión de espalda en banco horizontal",
+    "image": "https://i.postimg.cc/65GXTNYp/PF-304.gif",
+    "setsRepsBasic": "2 x 6-8",
+    "setsRepsAdvanced": "3 x 8-12",
+    "setsRepsExpert": "3 x 10-15",
+    "description": "Asegura los tobillos y ajusta el apoyo del banco justo por debajo de la cadera. Inclina el tronco desde la cadera y eleva el cuerpo hasta quedar alineado. Desciende con control sin arquear la zona lumbar.",
+    "muscle": "ESlumbares"
+  },
+  {
+    "code": "305",
+    "name": "Extensión de espalda sobre pelota suiza",
+    "image": "https://i.postimg.cc/fT0NkhBb/PF-305.gif",
+    "setsRepsBasic": "2 x 6-8",
+    "setsRepsAdvanced": "3 x 8-12",
+    "setsRepsExpert": "3 x 10-15",
+    "description": "Apoya el abdomen sobre la pelota y mantén los pies firmes en el suelo. Coloca las manos a los lados de la cabeza, sin tirar del cuello. Eleva el pecho hasta alinear el tronco con las piernas y baja lentamente.",
+    "muscle": "ESlumbares"
+  },
+  {
+    "code": "306",
+    "name": "Hiperextensión inversa en máquina",
+    "image": "https://i.postimg.cc/15NQ4ZJX/PF-306.gif",
+    "setsRepsBasic": "2 x 8-10",
+    "setsRepsAdvanced": "3 x 10-12",
+    "setsRepsExpert": "3 x 12-15",
+    "description": "Apoya el torso y la pelvis en la máquina y sujeta las empuñaduras. Con una carga ligera, eleva las piernas desde la cadera hasta alinearlas con el tronco. Baja con control, sin balancearte ni arquear la zona lumbar.",
+    "muscle": "ESlumbares"
+  },
+  {
     "code": "320",
     "name": "Aducción de cadera sentado en máquina",
-    "image": "https://i.postimg.cc/FYy4JhVN/PF-320.gif",
+    "image": "https://i.postimg.cc/4xMNqdK7/PF-320.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
@@ -1542,7 +1632,7 @@
   {
     "code": "321",
     "name": "Aducción de cadera de pie en polea",
-    "image": "https://i.postimg.cc/9DdhqcYc/PF-321.gif",
+    "image": "https://i.postimg.cc/rwbF3mdR/PF-321.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1552,7 +1642,7 @@
   {
     "code": "322",
     "name": "Aducción de cadera tumbado de lado",
-    "image": "https://i.postimg.cc/PCWj8dQX/PF-322.gif",
+    "image": "https://i.postimg.cc/Sx5N3sXM/PF-322.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1562,7 +1652,7 @@
   {
     "code": "323",
     "name": "Aducción de cadera de pie con banda",
-    "image": "https://i.postimg.cc/dh2YTJj0/PF-323.gif",
+    "image": "https://i.postimg.cc/Z5gK2R96/PF-323.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1570,9 +1660,39 @@
     "muscle": "PIaductores"
   },
   {
+    "code": "324",
+    "name": "Plancha de Copenhague con rodilla apoyada",
+    "image": "https://i.postimg.cc/zXRr310V/PF-324.gif",
+    "setsRepsBasic": "2 x 3-5 por lado",
+    "setsRepsAdvanced": "3 x 5-8 por lado",
+    "setsRepsExpert": "3 x 8-10 por lado",
+    "description": "Colócate de lado, apoya la mano inferior debajo del hombro y la rodilla superior sobre un banco firme. Eleva la cadera y acerca la pierna inferior a la superior. Baja con control sin girar el tronco. Si no puedes mantener la posición, utiliza la aducción isométrica con pelota.",
+    "muscle": "PIaductores"
+  },
+  {
+    "code": "325",
+    "name": "Zancada lateral sin carga",
+    "image": "https://i.postimg.cc/28BD3f2h/PF-325.gif",
+    "setsRepsBasic": "2 x 6-8 por lado",
+    "setsRepsAdvanced": "3 x 8-10 por lado",
+    "setsRepsExpert": "3 x 10-12 por lado",
+    "description": "Da un paso hacia un lado y lleva la cadera hacia atrás al flexionar la rodilla de esa pierna. Mantén la otra pierna extendida y el pie de apoyo firme. Empuja el suelo para volver al centro y alterna los lados.",
+    "muscle": "PIaductores"
+  },
+  {
+    "code": "326",
+    "name": "Aducción isométrica sentado con pelota",
+    "image": "https://i.postimg.cc/WbJvtPXM/PF-326.gif",
+    "setsRepsBasic": "2 x 10-15 s",
+    "setsRepsAdvanced": "3 x 15-20 s",
+    "setsRepsExpert": "3 x 20-30 s",
+    "description": "Siéntate con los pies apoyados y coloca una pelota blanda entre las rodillas. Presiona la pelota progresivamente sin mover el tronco ni contener la respiración. Mantén la presión durante el tiempo indicado y suelta con control.",
+    "muscle": "PIaductores"
+  },
+  {
     "code": "340",
     "name": "Flexión dorsal de tobillo de pie sin carga",
-    "image": "https://i.postimg.cc/JsNLBR50/PF-340.gif",
+    "image": "https://i.postimg.cc/CxtLX1ZG/PF-340.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1582,7 +1702,7 @@
   {
     "code": "341",
     "name": "Flexión dorsal de tobillo sentado con banda",
-    "image": null,
+    "image": "https://i.postimg.cc/gk1T7Xyb/PF-341.gif",
     "setsRepsBasic": "2 x 8-10 por lado",
     "setsRepsAdvanced": "3 x 10-12 por lado",
     "setsRepsExpert": "3 x 12-15 por lado",
@@ -1592,7 +1712,7 @@
   {
     "code": "342",
     "name": "Elevación de puntas de pie con apoyo en pared",
-    "image": null,
+    "image": "https://i.postimg.cc/5NDRrY5V/PF-342.gif",
     "setsRepsBasic": "2 x 10-12",
     "setsRepsAdvanced": "3 x 12-15",
     "setsRepsExpert": "3 x 12-18",
