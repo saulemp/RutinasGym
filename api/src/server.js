@@ -107,6 +107,14 @@ app.post('/api/member/weight', requireAuth, (req,res)=>{
   const entry=db.prepare('SELECT weight_entry_id,measured_on,weight_kg,created_at,updated_at FROM member_weight_entries WHERE user_id=? AND measured_on=?').get(req.auth.userId,measuredOn);
   res.status(201).json({entry:{id:entry.weight_entry_id,measuredOn:entry.measured_on,weightKg:entry.weight_kg,createdAt:entry.created_at,updatedAt:entry.updated_at}});
 });
+app.delete('/api/member/weight/:id', requireAuth, (req,res)=>{
+  if(req.auth.role!=='member')return res.status(403).json({error:'Esta sección es solo para usuarios.'});
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Registro de peso no válido.'});
+  const result=db.prepare('DELETE FROM member_weight_entries WHERE weight_entry_id=? AND user_id=?').run(id,req.auth.userId);
+  if(!result.changes)return res.status(404).json({error:'No se encontró ese registro de peso.'});
+  res.json({ok:true,id});
+});
 function readRoutinePlan(planId) {
   const plan=db.prepare('SELECT plan_id,name,description,is_standard,target_gender FROM routine_plans WHERE plan_id=?').get(planId);
   if(!plan)return null;
