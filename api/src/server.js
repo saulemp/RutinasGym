@@ -91,6 +91,22 @@ app.put('/api/routines/completion', requireAuth, (req,res,next)=>{
     res.json({ok:true,completed,performedOn});
   }catch(e){next(e);}
 });
+app.get('/api/member/weight', requireAuth, (req,res)=>{
+  if(req.auth.role!=='member')return res.status(403).json({error:'Esta sección es solo para usuarios.'});
+  const entries=db.prepare('SELECT weight_entry_id,measured_on,weight_kg,created_at,updated_at FROM member_weight_entries WHERE user_id=? ORDER BY measured_on DESC,weight_entry_id DESC').all(req.auth.userId)
+    .map(x=>({id:x.weight_entry_id,measuredOn:x.measured_on,weightKg:x.weight_kg,createdAt:x.created_at,updatedAt:x.updated_at}));
+  res.json({entries});
+});
+app.post('/api/member/weight', requireAuth, (req,res)=>{
+  if(req.auth.role!=='member')return res.status(403).json({error:'Esta sección es solo para usuarios.'});
+  const measuredOn=String(req.body?.measuredOn||''),weightKg=Number(req.body?.weightKg);
+  const today=new Date().toISOString().slice(0,10);
+  if(!isValidDate(measuredOn)||measuredOn>today)return res.status(400).json({error:'Indica una fecha válida, no futura.'});
+  if(!Number.isFinite(weightKg)||weightKg<20||weightKg>500)return res.status(400).json({error:'El peso debe estar entre 20 y 500 kg.'});
+  db.prepare('INSERT INTO member_weight_entries(user_id,measured_on,weight_kg) VALUES(?,?,?) ON CONFLICT(user_id,measured_on) DO UPDATE SET weight_kg=excluded.weight_kg,updated_at=CURRENT_TIMESTAMP').run(req.auth.userId,measuredOn,Math.round(weightKg*10)/10);
+  const entry=db.prepare('SELECT weight_entry_id,measured_on,weight_kg,created_at,updated_at FROM member_weight_entries WHERE user_id=? AND measured_on=?').get(req.auth.userId,measuredOn);
+  res.status(201).json({entry:{id:entry.weight_entry_id,measuredOn:entry.measured_on,weightKg:entry.weight_kg,createdAt:entry.created_at,updatedAt:entry.updated_at}});
+});
 function readRoutinePlan(planId) {
   const plan=db.prepare('SELECT plan_id,name,description,is_standard,target_gender FROM routine_plans WHERE plan_id=?').get(planId);
   if(!plan)return null;

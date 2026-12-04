@@ -70,6 +70,16 @@ export function initDatabase() {
       UNIQUE(user_id,routine_id,exercise_id,performed_on)
     );
     CREATE INDEX IF NOT EXISTS exercise_completions_history_ix ON exercise_completions(user_id,performed_on,completed);
+    CREATE TABLE IF NOT EXISTS member_weight_entries (
+      weight_entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+      measured_on TEXT NOT NULL,
+      weight_kg REAL NOT NULL CHECK(weight_kg > 0 AND weight_kg <= 500),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id, measured_on)
+    );
+    CREATE INDEX IF NOT EXISTS member_weight_entries_history_ix ON member_weight_entries(user_id, measured_on DESC);
     CREATE TABLE IF NOT EXISTS routine_templates (
       template_id INTEGER PRIMARY KEY AUTOINCREMENT,
       routine_name TEXT NOT NULL,

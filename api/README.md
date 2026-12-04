@@ -20,6 +20,7 @@ New member accounts receive six standard routines automatically: Monday/Wednesda
 - `POST /api/auth/login` — username or identity document + password; rate-limited; session is an HttpOnly cookie plus a short-lived token for the separate Hostinger origin.
 - `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/routines/today`, `GET /api/exercises` — signed-in member.
+- `GET/POST /api/member/weight` — a member's private weight log. Entries are scoped to the authenticated account; one measurement is stored per date, and posting again for that date updates it.
 - `GET /api/admin/users/search?document=...`, `GET/PUT /api/admin/users/:id/routines`, `POST /api/admin/users`, `POST /api/admin/exercises` — admin only.
 
 Spreadsheet exercises are marked as predefined: instructors can edit only their sets/repetitions in the app. Spreadsheet imports continue refreshing catalog metadata (name, image URL, description, and muscle group), but preserve sets/repetitions for existing codes; new spreadsheet codes receive the sheet's initial values. Exercises created in the app receive the next available numeric code starting at 1000.
