@@ -151,31 +151,37 @@ export function initDatabase() {
     const templateId = getTemplate.get(day).template_id;
     muscles.forEach((muscle,index)=>addMuscle.run(templateId,muscle,index+1));
   }
-  // Create a separate editable default plan per gender, carrying forward the existing plan.
-  if (!db.prepare("SELECT 1 FROM routine_plans WHERE is_standard=1 AND target_gender='Hombre'").get()) {
-    const standardPlan=db.prepare("INSERT INTO routine_plans(name,is_standard,target_gender) VALUES(?,1,'Hombre')").run('Predeterminada Hombre');
-    const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
-    const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) VALUES(?,?,?)');
-    const firstExercise=db.prepare('SELECT exercise_id FROM exercises WHERE is_active=1 AND muscle=? ORDER BY CAST(code AS INTEGER),code LIMIT 1');
-    for (const [day,name,muscles] of standards) {
-      const planDay=addDay.run(standardPlan.lastInsertRowid,day,name);
-      let position=0;
-      for (const muscle of muscles) {
-        const exercise=firstExercise.get(muscle);
-        if (exercise) addExercise.run(planDay.lastInsertRowid,exercise.exercise_id,++position);
-      }
-    }
-  }
-  if (!db.prepare("SELECT 1 FROM routine_plans WHERE is_standard=1 AND target_gender='Mujer'").get()) {
-    const source=db.prepare("SELECT plan_id FROM routine_plans WHERE is_standard=1 AND target_gender='Hombre'").get();
-    const planId=db.prepare("INSERT INTO routine_plans(name,is_standard,target_gender) VALUES(?,1,'Mujer')").run('Predeterminada Mujer').lastInsertRowid;
-    const days=db.prepare('SELECT training_day,name FROM routine_plan_days WHERE plan_id=? ORDER BY training_day').all(source.plan_id);
-    const exercises=db.prepare('SELECT e.code,pe.position FROM routine_plan_days d JOIN routine_plan_exercises pe ON pe.plan_day_id=d.plan_day_id JOIN exercises e ON e.exercise_id=pe.exercise_id WHERE d.plan_id=? AND d.training_day=? ORDER BY pe.position');
-    const addDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
-    const addExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) SELECT ?,exercise_id,? FROM exercises WHERE code=? AND is_active=1');
-    for (const day of days) {
-      const dayId=addDay.run(planId,day.training_day,day.name).lastInsertRowid;
-      for (const exercise of exercises.all(source.plan_id,day.training_day)) addExercise.run(dayId,exercise.position,exercise.code);
+  // Seed distinct, editable default plans for new databases. Existing templates
+  // are intentionally left untouched here so admin edits survive restarts.
+  const defaultPlans = {
+    Hombre: [
+      [1, 'Lunes · Pecho', ['260','261','264']],
+      [2, 'Martes · Piernas, énfasis en cuádriceps', ['171','82','85','122']],
+      [3, 'Miércoles · Espalda', ['190','205','195','224']],
+      [4, 'Jueves · Isquiotibiales y glúteos', ['104','101','166']],
+      [5, 'Viernes · Brazos', ['21','22','2','9']],
+      [6, 'Sábado · Abdominales y piernas liviano', ['281','282','320','342']]
+    ],
+    Mujer: [
+      [1, 'Lunes · Pecho', ['261','262','273']],
+      [2, 'Martes · Glúteos e isquiotibiales', ['166','165','101','169']],
+      [3, 'Miércoles · Espalda', ['207','241','204','224']],
+      [4, 'Jueves · Piernas, énfasis en cuádriceps', ['171','85','178','122']],
+      [5, 'Viernes · Brazos', ['24','22','2','10']],
+      [6, 'Sábado · Abdominales y piernas liviano', ['281','282','320','342']]
+    ]
+  };
+  const createDefaultPlan=db.prepare('INSERT INTO routine_plans(name,is_standard,target_gender) VALUES(?,1,?)');
+  const addDefaultDay=db.prepare('INSERT INTO routine_plan_days(plan_id,training_day,name) VALUES(?,?,?)');
+  const addDefaultExercise=db.prepare('INSERT INTO routine_plan_exercises(plan_day_id,exercise_id,position) SELECT ?,exercise_id,? FROM exercises WHERE code=? AND is_active=1');
+  for (const [gender,days] of Object.entries(defaultPlans)) {
+    let plan=db.prepare('SELECT plan_id FROM routine_plans WHERE is_standard=1 AND target_gender=?').get(gender);
+    if (!plan) plan={plan_id:createDefaultPlan.run(`Predeterminada ${gender}`,gender).lastInsertRowid};
+    for (const [day,name,codes] of days) {
+      const dayRow=db.prepare('SELECT plan_day_id FROM routine_plan_days WHERE plan_id=? AND training_day=?').get(plan.plan_id,day);
+      if (dayRow) continue;
+      const planDayId=addDefaultDay.run(plan.plan_id,day,name).lastInsertRowid;
+      codes.forEach((code,index)=>addDefaultExercise.run(planDayId,index+1,code));
     }
   }
 }
